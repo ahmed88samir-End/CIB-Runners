@@ -144,7 +144,7 @@
 
 <script>
 // حط هنا لينك Apps Script (اللي بينتهي بـ /exec)
-const API_URL = 'PASTE_APPS_SCRIPT_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwDxGHksq_KUc-uabgW6sIhfVGAgKiex9N35FGboP6IGKWj47jUJoXTRQoovwomKBDgZA/exec';
 
 const REASONS = {
   'لا يرد': ['مغلق بعلم السيلز', 'لا يرد بعلم السيلز'],
@@ -389,21 +389,4 @@ async function submitForm() {
     // text/plain عشان الطلب ما يعملش مشكلة CORS مع Apps Script
     const r = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(data)
-    });
-    const res = await r.json();
-    btn.disabled = false;
-    if (res.ok) {
-      showDoneView(data, res.count);
-    } else {
-      showMsg(res.error || 'حصل خطأ في الحفظ', false);
-    }
-  } catch (err) {
-    btn.disabled = false;
-    showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
-  }
-}
-</script>
-</body>
-</html>
+      headers: { 'Content-Type': 'text/plain;charset=utf-8
