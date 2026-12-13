@@ -255,6 +255,7 @@ function forgetRunner() {
   document.getElementById('runnerName').value = '';
 }
 
+// "مش أنا؟" هو الوحيد اللي بيمسح الكود
 document.getElementById('forgetBtn').addEventListener('click', function() {
   forgetRunner();
   showMsg('', true);
@@ -357,6 +358,7 @@ function showDoneView(data, count) {
   window.scrollTo(0, 0);
 }
 
+// يفضّي الحقول بس، من غير ما يمسح كود المندوب
 function resetAppointmentFields() {
   ['serial','notes'].forEach(id => document.getElementById(id).value = '');
   document.querySelectorAll('input[name="shift"], input[name="department"], input[name="status"], input[name="reason"]').forEach(r => r.checked = false);
@@ -371,8 +373,8 @@ document.getElementById('newBtn').addEventListener('click', function() {
   showFormView();
 });
 
+// خروج: يرجّع الفورم فاضي بس، ومايمسحش كود المندوب
 document.getElementById('exitBtn').addEventListener('click', function() {
-  forgetRunner();
   resetAppointmentFields();
   showFormView();
 });
