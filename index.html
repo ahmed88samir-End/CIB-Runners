@@ -6,8 +6,8 @@
 <style>
   body { font-family: Arial, Tahoma, sans-serif; background: #EEF2F7; margin: 0; padding: 16px; }
   .wrap { max-width: 480px; margin: auto; }
-  .header { background: #1F4E8C; border-radius: 14px 14px 0 0; border-bottom: 4px solid #f48220; overflow: hidden; }
-  .header img { display: block; width: 100%; height: 200px; object-fit: cover; object-position: center; }
+  .header { background: linear-gradient(135deg, #1F78D1, #0B4A8B 60%, #042A52); border-radius: 14px 14px 0 0; border-bottom: 4px solid #f48220; padding: 34px 16px; text-align: center; }
+  .header h1 { margin: 0; color: #FFFFFF; font-size: 26px; font-weight: bold; letter-spacing: 0.5px; }
   .card { background: #FFFFFF; padding: 22px; border-radius: 0 0 14px 14px; box-shadow: 0 4px 14px rgba(0,51,102,.08); }
   h2 { color: #003366; margin: 0 0 16px; font-size: 22px; }
   label.title { display: block; margin-top: 14px; color: #003366; font-weight: bold; font-size: 15px; }
@@ -44,7 +44,7 @@
 <body>
 <div class="wrap">
   <div class="header">
-    <img src="https://play-lh.googleusercontent.com/reT4V7qroVOww0pZaGY1JLZ-XaPgeETgDss0RCiH9v6ux9ojBwpZQYY4iVOU5DDlwq8iI4zDP0ioxutUOTdj1A=s0-br30" alt="CIB">
+    <h1>Sales Support Operations</h1>
   </div>
   <div class="card">
 
@@ -83,7 +83,7 @@
       </div>
 
       <label class="title">سيريال الميعاد *</label>
-      <input id="serial" data-group>
+      <input id="serial" inputmode="numeric" data-group>
 
       <label class="title">نوع المنتج</label>
       <div class="checks">
@@ -152,7 +152,6 @@ const REASONS = {
 
 const STORAGE_KEY = 'cib_runner_code';
 
-// طلب JSONP: بيشتغل من أي موقع من غير مشاكل CORS
 function jsonp(params, timeoutMs) {
   return new Promise(function(resolve, reject) {
     const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -234,6 +233,10 @@ document.addEventListener('input', function(e) {
 document.addEventListener('change', function(e) {
   const g = e.target.closest ? e.target.closest('[data-group]') : null;
   if (g) g.classList.remove('invalid');
+});
+
+document.getElementById('serial').addEventListener('input', function() {
+  this.value = this.value.replace(/[^0-9]/g, '');
 });
 
 let lookupTimer = null;
