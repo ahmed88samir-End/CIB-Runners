@@ -4,65 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
-  body { font-family: Arial, Tahoma, sans-serif; background: #EEF2F7; margin: 0; padding: 16px; }
-  .wrap { max-width: 480px; margin: auto; }
-  .header { background: linear-gradient(135deg, #1F78D1, #0B4A8B 60%, #042A52); border-radius: 14px 14px 0 0; border-bottom: 4px solid #f48220; padding: 34px 16px; text-align: center; }
-  .header h1 { margin: 0; color: #FFFFFF; font-size: 26px; font-weight: bold; letter-spacing: 0.5px; }
-  .card { background: #FFFFFF; padding: 22px; border-radius: 0 0 14px 14px; box-shadow: 0 4px 14px rgba(0,51,102,.08); }
-  h2 { color: #003366; margin: 0 0 16px; font-size: 22px; }
-  label.title { display: block; margin-top: 14px; color: #003366; font-weight: bold; font-size: 15px; }
-  input, select, textarea { width: 100%; padding: 11px; margin-top: 6px; box-sizing: border-box; font-size: 16px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FFFFFF; font-family: inherit; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Tahoma, sans-serif; background: #EEF2F7; margin: 0; padding: 0 0 96px 0; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 12px; }
+
+  .header { background: linear-gradient(135deg, #1F78D1, #0B4A8B 60%, #042A52); border-radius: 14px 14px 0 0; border-bottom: 4px solid #f48220; padding: 22px 16px; text-align: center; }
+  .header h1 { margin: 0; color: #FFFFFF; font-size: 22px; font-weight: bold; }
+
+  .card { background: #FFFFFF; padding: 18px; border-radius: 0 0 14px 14px; box-shadow: 0 4px 14px rgba(0,51,102,.08); }
+
+  .sec { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #E3E8F0; }
+  .sec:last-of-type { border-bottom: none; }
+  .sec-title { margin: 0 0 10px 0; color: #003366; font-size: 16px; font-weight: bold; border-right: 4px solid #f48220; padding-right: 8px; }
+
+  h2 { color: #003366; margin: 0 0 14px 0; font-size: 20px; }
+
+  label.title { display: block; margin-top: 12px; color: #003366; font-weight: bold; font-size: 15px; }
+  input, select, textarea { width: 100%; padding: 12px; margin-top: 6px; font-size: 16px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FFFFFF; font-family: inherit; }
   input[readonly] { background: #F3F6FA; color: #003366; font-weight: bold; }
+
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
+
   .opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-  .opt { flex: 1; min-width: 90px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #C9D3E0; border-radius: 8px; padding: 11px 8px; cursor: pointer; background: #FFFFFF; color: #0B2545; font-size: 15px; font-weight: normal; margin: 0; box-sizing: border-box; }
-  .opt input { width: 18px; height: 18px; margin: 0; padding: 0; }
+  .opt { flex: 1; min-width: 90px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #C9D3E0; border-radius: 8px; padding: 10px 8px; cursor: pointer; background: #FFFFFF; color: #0B2545; font-size: 15px; font-weight: normal; margin: 0; }
+  .opt input { width: 20px; height: 20px; margin: 0; padding: 0; }
+
   .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
-  .status-grid .opt { flex: none; min-height: 46px; margin: 0; }
+  .status-grid .opt { flex: none; min-height: 50px; margin: 0; }
   .status-grid .opt-full { grid-column: 1 / -1; }
-  .checks { margin-top: 6px; padding: 8px 12px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FAFBFD; }
-  .checks label { font-weight: normal; margin: 8px 0; display: flex; align-items: center; gap: 8px; color: #0B2545; font-size: 15px; }
-  .checks input { width: 18px; height: 18px; margin: 0; padding: 0; }
-  .forget { display: block; margin-top: 6px; background: none; border: none; color: #003366; text-decoration: underline; font-size: 13px; cursor: pointer; padding: 0; }
-  .info { margin-top: 10px; padding: 10px 12px; background: #F3F6FA; border-right: 4px solid #f48220; border-radius: 8px; color: #0B2545; font-size: 14px; min-height: 0; }
+
+  .checks { margin-top: 6px; padding: 6px 12px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FAFBFD; }
+  .checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
+  .checks input { width: 20px; height: 20px; margin: 0; padding: 0; }
+
+  .forget { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 13px; cursor: pointer; }
+
+  .info { margin-top: 10px; padding: 10px 12px; background: #F3F6FA; border-right: 4px solid #f48220; border-radius: 8px; color: #0B2545; font-size: 14px; }
   .info b { color: #003366; font-size: 16px; }
   .info .split { margin-top: 6px; color: #003366; font-weight: bold; }
-  .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; min-height: 0; }
+
+  .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; }
 
   input.invalid { border: 2px solid #c0392b; background: #FDEDEC; }
   .opts.invalid .opt, .status-grid.invalid .opt { border: 2px solid #c0392b; background: #FDEDEC; }
   .checks.invalid { border: 2px solid #c0392b; background: #FDEDEC; }
 
-  button.submit { width: 100%; padding: 15px; margin-top: 22px; background: #003366; color: #fff; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  /* زرار التسجيل ثابت تحت */
+  .bottombar { position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF; box-shadow: 0 -4px 14px rgba(0,51,102,.1); padding: 10px 12px; z-index: 5; }
+  .bottombar-inner { max-width: 480px; margin: 0 auto; }
+
+  button.submit { width: 100%; padding: 15px; background: #003366; color: #fff; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
   button.submit:disabled { background: #8A9BB0; }
   button.ghost { width: 100%; padding: 15px; margin-top: 10px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
-  button.small { width: 100%; padding: 12px; margin-top: 10px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
-  #msg { margin-top: 14px; text-align: center; font-weight: bold; min-height: 20px; }
+  button.small { width: 100%; padding: 12px; margin-top: 10px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
 
-  .done-ok { text-align: center; color: #1e8449; font-weight: bold; font-size: 20px; margin-bottom: 6px; }
-  .done-count { margin-top: 10px; text-align: center; font-size: 17px; font-weight: bold; color: #003366; }
+  /* رسالة فوق */
+  .toast { position: fixed; top: 12px; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; padding: 12px 14px; border-radius: 10px; font-weight: bold; font-size: 15px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.15); z-index: 20; display: none; }
+  .toast.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #1e8449; }
+  .toast.err { background: #FDEDEC; color: #c0392b; border: 1px solid #c0392b; }
+
   .chips { display: flex; gap: 10px; margin-top: 14px; }
   .chip { flex: 1; text-align: center; padding: 12px 8px; border-radius: 10px; font-weight: bold; font-size: 16px; }
   .chip.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #1e8449; }
   .chip.notok { background: #FDEDEC; color: #c0392b; border: 1px solid #c0392b; }
 
+  .done-ok { text-align: center; color: #1e8449; font-weight: bold; font-size: 20px; margin-bottom: 8px; }
+  .done-count { margin-top: 10px; text-align: center; font-size: 16px; font-weight: bold; color: #003366; }
+
   .overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-  .review-card { background: #FFFFFF; border-radius: 14px; padding: 20px; width: 100%; max-width: 420px; box-sizing: border-box; }
-  .review-card h3 { margin: 0 0 12px; color: #003366; font-size: 19px; text-align: center; }
+  .review-card { background: #FFFFFF; border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
+  .review-card h3 { margin: 0 0 10px 0; color: #003366; font-size: 18px; text-align: center; }
   .review-line { padding: 8px 0; border-bottom: 1px dashed #C9D3E0; color: #0B2545; font-size: 15px; }
   .review-line b { color: #003366; }
-  .review-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .review-btns { display: flex; gap: 10px; margin-top: 14px; }
   .review-btns button { flex: 1; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
   .btn-edit { background: #FFFFFF; color: #003366; border: 1px solid #003366; }
   .btn-confirm { background: #003366; color: #FFFFFF; border: none; }
 
-  .lhead { background: #F3F6FA; border-radius: 10px; padding: 14px; margin-bottom: 12px; text-align: center; }
-  .lhead .ldate { font-size: 20px; font-weight: bold; color: #003366; }
-  .lhead .lname { margin-top: 6px; font-size: 16px; color: #0B2545; font-weight: bold; }
-  .lhead .lcode { font-size: 14px; color: #6B7A90; }
+  .lhead { background: #F3F6FA; border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: center; }
+  .lhead .ldate { font-size: 18px; font-weight: bold; color: #003366; }
+  .lhead .lname { margin-top: 4px; font-size: 15px; color: #0B2545; font-weight: bold; }
+  .lhead .lcode { font-size: 13px; color: #6B7A90; }
   .item { border: 1px solid #C9D3E0; border-radius: 10px; padding: 12px; margin-top: 10px; background: #FAFBFD; }
-  .item .s { font-weight: bold; color: #003366; font-size: 16px; }
+  .item .s { font-weight: bold; color: #003366; font-size: 15px; }
   .item .p { color: #0B2545; font-size: 14px; margin-top: 4px; }
   .item .t { color: #6B7A90; font-size: 13px; margin-top: 4px; }
   .st { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; margin-top: 6px; }
@@ -72,6 +97,8 @@
 </style>
 </head>
 <body>
+<div class="toast" id="toast"></div>
+
 <div class="wrap">
   <div class="header">
     <h1>Sales Support Operations</h1>
@@ -81,83 +108,98 @@
     <div id="formView">
       <h2>تسجيل الميعاد</h2>
 
-      <div class="row">
-        <div>
-          <label class="title">تاريخ الميعاد *</label>
-          <input type="date" id="date" data-group>
+      <section class="sec">
+        <div class="sec-title">بيانات الميعاد</div>
+        <div class="row">
+          <div>
+            <label class="title">تاريخ الميعاد *</label>
+            <input type="date" id="date" data-group>
+          </div>
+          <div>
+            <label class="title">الساعة</label>
+            <input id="time" readonly>
+          </div>
         </div>
-        <div>
-          <label class="title">الساعة</label>
-          <input id="time" readonly>
+
+        <label class="title">الشيفت *</label>
+        <div class="opts" id="shiftGroup" data-group>
+          <label class="opt"><input type="radio" name="shift" value="صباحي">صباحي</label>
+          <label class="opt"><input type="radio" name="shift" value="مسائي">مسائي</label>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-title">بيانات المندوب</div>
+        <label class="title">كود المندوب *</label>
+        <input id="runnerCode" inputmode="numeric">
+        <button type="button" class="forget" id="forgetBtn">مش أنا؟ غيّر الكود</button>
+
+        <label class="title">اسم المندوب</label>
+        <input id="runnerName" readonly>
+        <div class="info" id="runnerInfo"></div>
+        <button type="button" class="small" id="myBtn">مراجعة مواعيد اليوم</button>
+      </section>
+
+      <section class="sec">
+        <div class="sec-title">تفاصيل الميعاد</div>
+
+        <label class="title">الإدارة *</label>
+        <div class="opts" id="deptGroup" data-group>
+          <label class="opt"><input type="radio" name="department" value="تيلي سيلز">تيلي سيلز</label>
+          <label class="opt"><input type="radio" name="department" value="أونلاين">أونلاين</label>
+          <label class="opt"><input type="radio" name="department" value="اخرى">اخرى</label>
+        </div>
+
+        <label class="title">سيريال الميعاد *</label>
+        <input id="serial" inputmode="numeric" data-group>
+        <div class="warn" id="serialWarn"></div>
+
+        <label class="title">نوع المنتج</label>
+        <div class="checks">
+          <label><input type="checkbox" name="product" value="كارت مشتريات">كارت مشتريات</label>
+          <label><input type="checkbox" name="product" value="قرض">قرض</label>
+          <label><input type="checkbox" name="product" value="شيكات">شيكات</label>
+          <label><input type="checkbox" name="product" value="زيادة حد ائتماني">زيادة حد ائتماني</label>
+          <label><input type="checkbox" name="product" value="ROD">ROD</label>
+          <label><input type="checkbox" name="product" value="KYC">KYC</label>
+          <label><input type="checkbox" name="product" value="فتح حساب">فتح حساب</label>
+          <label><input type="checkbox" name="product" value="مستندات أخرى">مستندات أخرى</label>
+        </div>
+
+        <label class="title">حالة الميعاد *</label>
+        <div class="status-grid" id="statusGrid" data-group>
+          <label class="opt opt-full"><input type="radio" name="status" value="وقع">وقع</label>
+          <label class="opt"><input type="radio" name="status" value="غير موجود">غير موجود</label>
+          <label class="opt"><input type="radio" name="status" value="لا يرد">لا يرد</label>
+        </div>
+
+        <div id="attSection" style="display:none;">
+          <label class="title">المرفقات *</label>
+          <div class="checks" id="attChecks" data-group>
+            <label><input type="checkbox" name="att" value="ابلكيشن">ابلكيشن</label>
+            <label><input type="checkbox" name="att" value="صورة بطاقة">صورة بطاقة</label>
+            <label><input type="checkbox" name="att" value="كشف حساب">كشف حساب</label>
+            <label><input type="checkbox" name="att" value="عرض سعر">عرض سعر</label>
+            <label><input type="checkbox" name="att" value="جواب HR">جواب HR</label>
+          </div>
+        </div>
+
+        <div id="reasonSection" style="display:none;">
+          <label class="title">سبب عدم المقابلة *</label>
+          <div id="reasonOpts" class="checks" data-group></div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-title">ملاحظات</div>
+        <textarea id="notes" rows="2"></textarea>
+      </section>
+
+      <div class="bottombar">
+        <div class="bottombar-inner">
+          <button id="btn" class="submit">تسجيل الميعاد</button>
         </div>
       </div>
-
-      <label class="title">الشيفت *</label>
-      <div class="opts" id="shiftGroup" data-group>
-        <label class="opt"><input type="radio" name="shift" value="صباحي">صباحي</label>
-        <label class="opt"><input type="radio" name="shift" value="مسائي">مسائي</label>
-      </div>
-
-      <label class="title">كود المندوب *</label>
-      <input id="runnerCode" inputmode="numeric">
-      <button type="button" class="forget" id="forgetBtn">مش أنا؟ غيّر الكود</button>
-
-      <label class="title">اسم المندوب</label>
-      <input id="runnerName" readonly>
-      <div class="info" id="runnerInfo"></div>
-      <button type="button" class="small" id="myBtn">مراجعة مواعيد اليوم</button>
-
-      <label class="title">الإدارة *</label>
-      <div class="opts" id="deptGroup" data-group>
-        <label class="opt"><input type="radio" name="department" value="تيلي سيلز">تيلي سيلز</label>
-        <label class="opt"><input type="radio" name="department" value="أونلاين">أونلاين</label>
-        <label class="opt"><input type="radio" name="department" value="اخرى">اخرى</label>
-      </div>
-
-      <label class="title">سيريال الميعاد *</label>
-      <input id="serial" inputmode="numeric" data-group>
-      <div class="warn" id="serialWarn"></div>
-
-      <label class="title">نوع المنتج</label>
-      <div class="checks">
-        <label><input type="checkbox" name="product" value="كارت مشتريات">كارت مشتريات</label>
-        <label><input type="checkbox" name="product" value="قرض">قرض</label>
-        <label><input type="checkbox" name="product" value="شيكات">شيكات</label>
-        <label><input type="checkbox" name="product" value="زيادة حد ائتماني">زيادة حد ائتماني</label>
-        <label><input type="checkbox" name="product" value="ROD">ROD</label>
-        <label><input type="checkbox" name="product" value="KYC">KYC</label>
-        <label><input type="checkbox" name="product" value="فتح حساب">فتح حساب</label>
-        <label><input type="checkbox" name="product" value="مستندات أخرى">مستندات أخرى</label>
-      </div>
-
-      <label class="title">حالة الميعاد *</label>
-      <div class="status-grid" id="statusGrid" data-group>
-        <label class="opt opt-full"><input type="radio" name="status" value="وقع">وقع</label>
-        <label class="opt"><input type="radio" name="status" value="غير موجود">غير موجود</label>
-        <label class="opt"><input type="radio" name="status" value="لا يرد">لا يرد</label>
-      </div>
-
-      <div id="attSection" style="display:none;">
-        <label class="title">المرفقات *</label>
-        <div class="checks" id="attChecks" data-group>
-          <label><input type="checkbox" name="att" value="ابلكيشن">ابلكيشن</label>
-          <label><input type="checkbox" name="att" value="صورة بطاقة">صورة بطاقة</label>
-          <label><input type="checkbox" name="att" value="كشف حساب">كشف حساب</label>
-          <label><input type="checkbox" name="att" value="عرض سعر">عرض سعر</label>
-          <label><input type="checkbox" name="att" value="جواب HR">جواب HR</label>
-        </div>
-      </div>
-
-      <div id="reasonSection" style="display:none;">
-        <label class="title">سبب عدم المقابلة *</label>
-        <div id="reasonOpts" class="checks" data-group></div>
-      </div>
-
-      <label class="title">ملاحظات</label>
-      <textarea id="notes" rows="2"></textarea>
-
-      <button id="btn" class="submit">تسجيل الميعاد</button>
-      <div id="msg"></div>
     </div>
 
     <div id="listView" style="display:none;">
@@ -253,10 +295,14 @@ function fmtDate(s) {
   return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s;
 }
 
+let toastTimer = null;
 function showMsg(text, ok) {
-  const msg = document.getElementById('msg');
-  msg.style.color = ok ? '#1e8449' : '#c0392b';
-  msg.textContent = text;
+  const t = document.getElementById('toast');
+  t.className = 'toast ' + (ok ? 'ok' : 'err');
+  t.textContent = text;
+  t.style.display = text ? 'block' : 'none';
+  clearTimeout(toastTimer);
+  if (text) toastTimer = setTimeout(function() { t.style.display = 'none'; }, 4000);
 }
 
 function updateStatusSections() {
@@ -411,10 +457,8 @@ document.getElementById('myBtn').addEventListener('click', function() {
     showMsg('اختار التاريخ واكتب كود المندوب الأول', false);
     return;
   }
-  showMsg('جاري تحميل المواعيد...', true);
   jsonp({ action: 'list', code: code, date: date }, 15000)
     .then(function(res) {
-      showMsg('', true);
       renderList(res.items || [], code, name, date);
     })
     .catch(function() {
