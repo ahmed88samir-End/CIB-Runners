@@ -25,7 +25,8 @@
   .checks label { font-weight: normal; margin: 8px 0; display: flex; align-items: center; gap: 8px; color: #0B2545; font-size: 15px; }
   .checks input { width: 18px; height: 18px; margin: 0; padding: 0; }
   .forget { display: block; margin-top: 6px; background: none; border: none; color: #003366; text-decoration: underline; font-size: 13px; cursor: pointer; padding: 0; }
-  .info { margin-top: 8px; color: #003366; font-weight: bold; font-size: 14px; min-height: 0; }
+  .info { margin-top: 10px; padding: 10px 12px; background: #F3F6FA; border-right: 4px solid #f48220; border-radius: 8px; color: #0B2545; font-size: 14px; min-height: 0; }
+  .info b { color: #003366; font-size: 16px; }
   .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; min-height: 0; }
 
   input.invalid { border: 2px solid #c0392b; background: #FDEDEC; }
@@ -137,7 +138,7 @@
         <div><b>المندوب:</b> <span id="doneName"></span></div>
         <div><b>الكود:</b> <span id="doneCode"></span></div>
         <div><b>التاريخ:</b> <span id="doneDate"></span></div>
-        <div class="done-count">عدد المواعيد اللي دخلتها بتاريخ <span id="doneDate2"></span>: <span id="doneCount"></span></div>
+        <div class="done-count">عدد المواعيد التي تم إدخالها في يوم <span id="doneDate2"></span> هو : <span id="doneCount"></span></div>
       </div>
       <button type="button" class="submit" id="newBtn">سجل ميعاد جديد</button>
       <button type="button" class="ghost" id="exitBtn">خروج</button>
@@ -195,6 +196,12 @@ function getChecked(name) {
 
 function v(id) { return document.getElementById(id).value.trim(); }
 
+// يحوّل 2026-12-14 لـ 14/12/2026
+function fmtDate(s) {
+  const p = String(s).split('-');
+  return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s;
+}
+
 function showMsg(text, ok) {
   const msg = document.getElementById('msg');
   msg.style.color = ok ? '#1e8449' : '#c0392b';
@@ -239,19 +246,19 @@ document.addEventListener('change', function(e) {
   if (g) g.classList.remove('invalid');
 });
 
-// عدد مواعيد المندوب بتاريخ الميعاد
+// عدد المواعيد اللي اتدخلت في يوم الميعاد
 function refreshCount() {
   const code = v('runnerCode');
   const name = v('runnerName');
   const date = v('date');
   const box = document.getElementById('runnerInfo');
-  if (!code || !name || !date) { box.textContent = ''; return; }
+  if (!code || !name || !date) { box.innerHTML = ''; return; }
   const token = code + '|' + date;
   box.dataset.token = token;
   jsonp({ action: 'count', code: code, date: date }, 15000)
     .then(function(res) {
       if (box.dataset.token !== token) return;
-      box.textContent = 'عدد المواعيد اللي دخلها ' + name + ' بتاريخ ' + date + ': ' + res.count;
+      box.innerHTML = 'عدد المواعيد التي تم إدخالها في يوم ' + fmtDate(date) + ' هو : <b>' + res.count + '</b>';
     })
     .catch(function() {});
 }
@@ -290,7 +297,7 @@ function forgetRunner() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   document.getElementById('runnerCode').value = '';
   document.getElementById('runnerName').value = '';
-  document.getElementById('runnerInfo').textContent = '';
+  document.getElementById('runnerInfo').innerHTML = '';
 }
 
 document.getElementById('forgetBtn').addEventListener('click', function() {
@@ -304,7 +311,7 @@ function lookupRunner() {
   clearTimeout(lookupTimer);
   if (!code) {
     nameBox.value = '';
-    document.getElementById('runnerInfo').textContent = '';
+    document.getElementById('runnerInfo').innerHTML = '';
     return;
   }
   lookupTimer = setTimeout(function() {
@@ -318,7 +325,7 @@ function lookupRunner() {
           refreshCount();
         } else {
           nameBox.value = '';
-          document.getElementById('runnerInfo').textContent = '';
+          document.getElementById('runnerInfo').innerHTML = '';
           showMsg('الكود ده مش موجود، كلّم المسؤول', false);
         }
       })
@@ -393,8 +400,8 @@ function showFormView() {
 function showDoneView(data, count) {
   document.getElementById('doneName').textContent = data.runnerName;
   document.getElementById('doneCode').textContent = data.runnerCode;
-  document.getElementById('doneDate').textContent = data.date;
-  document.getElementById('doneDate2').textContent = data.date;
+  document.getElementById('doneDate').textContent = fmtDate(data.date);
+  document.getElementById('doneDate2').textContent = fmtDate(data.date);
   document.getElementById('doneCount').textContent = count;
   document.getElementById('formView').style.display = 'none';
   document.getElementById('doneView').style.display = 'block';
