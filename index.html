@@ -105,7 +105,7 @@
       <label class="title">اسم المندوب</label>
       <input id="runnerName" readonly>
       <div class="info" id="runnerInfo"></div>
-      <button type="button" class="small" id="myBtn">📋 مواعيدي في اليوم ده</button>
+      <button type="button" class="small" id="myBtn">مراجعة مواعيد اليوم</button>
 
       <label class="title">الإدارة *</label>
       <div class="opts" id="deptGroup" data-group>
@@ -403,7 +403,6 @@ function lookupRunner() {
   }
 })();
 
-// مواعيدي في اليوم
 document.getElementById('myBtn').addEventListener('click', function() {
   const code = v('runnerCode');
   const name = v('runnerName');
@@ -524,7 +523,6 @@ function line(label, value) {
   return '<div class="review-line"><b>' + label + ':</b> ' + (value || '-') + '</div>';
 }
 
-// كارت المراجعة قبل الإرسال
 document.getElementById('btn').addEventListener('click', function() {
   if (!validateForm()) return;
   const d = buildData();
