@@ -54,23 +54,25 @@
   .bottombar { position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF; box-shadow: 0 -4px 14px rgba(0,51,102,.1); padding: 10px 12px; z-index: 5; }
   .bottombar-inner { max-width: 480px; margin: 0 auto; }
 
-  button.submit { width: 100%; padding: 15px; background: #003366; color: #fff; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  button.submit { width: 100%; min-height: 54px; padding: 14px; background: #003366; color: #fff; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
   button.submit:disabled { background: #8A9BB0; }
-  button.ghost { width: 100%; padding: 15px; margin-top: 10px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
-  button.small { width: 100%; padding: 12px; margin-top: 10px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  button.ghost { width: 100%; min-height: 54px; padding: 14px; margin-top: 14px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  button.small { width: 100%; min-height: 46px; padding: 12px; margin-top: 10px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
 
-  /* رسالة فوق */
   .toast { position: fixed; top: 12px; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; padding: 12px 14px; border-radius: 10px; font-weight: bold; font-size: 15px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.15); z-index: 20; display: none; }
   .toast.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #1e8449; }
   .toast.err { background: #FDEDEC; color: #c0392b; border: 1px solid #c0392b; }
 
-  .chips { display: flex; gap: 10px; margin-top: 14px; }
-  .chip { flex: 1; text-align: center; padding: 12px 8px; border-radius: 10px; font-weight: bold; font-size: 16px; }
+  /* شاشة النجاح */
+  #doneView { padding-top: 4px; }
+  .done-ok { text-align: center; color: #1e8449; font-weight: bold; font-size: 22px; margin-bottom: 14px; }
+  .done-count { margin-top: 6px; margin-bottom: 4px; text-align: center; font-size: 17px; line-height: 1.8; font-weight: bold; color: #003366; }
+  .chips { display: flex; gap: 12px; margin-top: 18px; }
+  .chip { flex: 1; text-align: center; padding: 18px 8px; border-radius: 12px; font-weight: bold; font-size: 18px; }
   .chip.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #1e8449; }
   .chip.notok { background: #FDEDEC; color: #c0392b; border: 1px solid #c0392b; }
-
-  .done-ok { text-align: center; color: #1e8449; font-weight: bold; font-size: 20px; margin-bottom: 8px; }
-  .done-count { margin-top: 10px; text-align: center; font-size: 16px; font-weight: bold; color: #003366; }
+  #doneView button.submit { margin-top: 24px; }
+  #doneView button.ghost { margin-top: 16px; }
 
   .overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .review-card { background: #FFFFFF; border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
@@ -78,7 +80,7 @@
   .review-line { padding: 8px 0; border-bottom: 1px dashed #C9D3E0; color: #0B2545; font-size: 15px; }
   .review-line b { color: #003366; }
   .review-btns { display: flex; gap: 10px; margin-top: 14px; }
-  .review-btns button { flex: 1; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .review-btns button { flex: 1; min-height: 50px; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
   .btn-edit { background: #FFFFFF; color: #003366; border: 1px solid #003366; }
   .btn-confirm { background: #003366; color: #FFFFFF; border: none; }
 
