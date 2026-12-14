@@ -27,6 +27,7 @@
   .forget { display: block; margin-top: 6px; background: none; border: none; color: #003366; text-decoration: underline; font-size: 13px; cursor: pointer; padding: 0; }
   .info { margin-top: 10px; padding: 10px 12px; background: #F3F6FA; border-right: 4px solid #f48220; border-radius: 8px; color: #0B2545; font-size: 14px; min-height: 0; }
   .info b { color: #003366; font-size: 16px; }
+  .info .split { margin-top: 6px; color: #003366; font-weight: bold; }
   .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; min-height: 0; }
 
   input.invalid { border: 2px solid #c0392b; background: #FDEDEC; }
@@ -42,6 +43,7 @@
   .done-card { background: #FAFBFD; border: 1px solid #C9D3E0; border-radius: 10px; padding: 16px; color: #0B2545; font-size: 16px; line-height: 2; }
   .done-card b { color: #003366; }
   .done-count { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #C9D3E0; font-size: 18px; font-weight: bold; color: #003366; }
+  .done-split { margin-top: 6px; font-size: 16px; font-weight: bold; color: #003366; }
 </style>
 </head>
 <body>
@@ -139,6 +141,7 @@
         <div><b>الكود:</b> <span id="doneCode"></span></div>
         <div><b>التاريخ:</b> <span id="doneDate"></span></div>
         <div class="done-count">عدد المواعيد التي تم إدخالها في يوم <span id="doneDate2"></span> هو : <span id="doneCount"></span></div>
+        <div class="done-split">OK = <span id="doneOk"></span> &nbsp;,&nbsp; Not OK = <span id="doneNotOk"></span></div>
       </div>
       <button type="button" class="submit" id="newBtn">سجل ميعاد جديد</button>
       <button type="button" class="ghost" id="exitBtn">خروج</button>
@@ -196,7 +199,6 @@ function getChecked(name) {
 
 function v(id) { return document.getElementById(id).value.trim(); }
 
-// يحوّل 2026-12-14 لـ 14/12/2026
 function fmtDate(s) {
   const p = String(s).split('-');
   return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s;
@@ -246,7 +248,6 @@ document.addEventListener('change', function(e) {
   if (g) g.classList.remove('invalid');
 });
 
-// عدد المواعيد اللي اتدخلت في يوم الميعاد
 function refreshCount() {
   const code = v('runnerCode');
   const name = v('runnerName');
@@ -258,29 +259,38 @@ function refreshCount() {
   jsonp({ action: 'count', code: code, date: date }, 15000)
     .then(function(res) {
       if (box.dataset.token !== token) return;
-      box.innerHTML = 'عدد المواعيد التي تم إدخالها في يوم ' + fmtDate(date) + ' هو : <b>' + res.count + '</b>';
+      box.innerHTML =
+        'عدد المواعيد التي تم إدخالها في يوم ' + fmtDate(date) + ' هو : <b>' + res.total + '</b>' +
+        '<div class="split">OK = ' + res.ok + ' &nbsp;,&nbsp; Not OK = ' + res.notOk + '</div>';
     })
     .catch(function() {});
 }
 
-document.getElementById('date').addEventListener('change', refreshCount);
+// تحذير السيريال المكرر في نفس اليوم بس
+function checkSerial() {
+  const val = v('serial');
+  const date = v('date');
+  const warn = document.getElementById('serialWarn');
+  if (!val || !date) { warn.textContent = ''; return; }
+  jsonp({ action: 'checkserial', serial: val, date: date }, 15000)
+    .then(function(res) {
+      if (v('serial') !== val || v('date') !== date) return;
+      warn.textContent = res.exists ? 'تم إدخال هذا السيريال من قبل في نفس اليوم' : '';
+    })
+    .catch(function() {});
+}
 
-// تحذير السيريال المكرر
 let serialTimer = null;
 document.getElementById('serial').addEventListener('input', function() {
   this.value = this.value.replace(/[^0-9]/g, '');
-  const val = this.value;
-  const warn = document.getElementById('serialWarn');
   clearTimeout(serialTimer);
-  if (!val) { warn.textContent = ''; return; }
-  serialTimer = setTimeout(function() {
-    jsonp({ action: 'checkserial', serial: val }, 15000)
-      .then(function(res) {
-        if (document.getElementById('serial').value !== val) return;
-        warn.textContent = res.exists ? 'تم إدخال هذا السيريال من قبل' : '';
-      })
-      .catch(function() {});
-  }, 500);
+  if (!this.value) { document.getElementById('serialWarn').textContent = ''; return; }
+  serialTimer = setTimeout(checkSerial, 500);
+});
+
+document.getElementById('date').addEventListener('change', function() {
+  refreshCount();
+  checkSerial();
 });
 
 let lookupTimer = null;
@@ -397,12 +407,14 @@ function showFormView() {
   window.scrollTo(0, 0);
 }
 
-function showDoneView(data, count) {
+function showDoneView(data, res) {
   document.getElementById('doneName').textContent = data.runnerName;
   document.getElementById('doneCode').textContent = data.runnerCode;
   document.getElementById('doneDate').textContent = fmtDate(data.date);
   document.getElementById('doneDate2').textContent = fmtDate(data.date);
-  document.getElementById('doneCount').textContent = count;
+  document.getElementById('doneCount').textContent = res.count;
+  document.getElementById('doneOk').textContent = res.okCount;
+  document.getElementById('doneNotOk').textContent = res.notOkCount;
   document.getElementById('formView').style.display = 'none';
   document.getElementById('doneView').style.display = 'block';
   window.scrollTo(0, 0);
@@ -464,7 +476,7 @@ async function submitForm() {
     const res = await jsonp({ action: 'save', payload: JSON.stringify(data) }, 25000);
     btn.disabled = false;
     if (res.ok) {
-      showDoneView(data, res.count);
+      showDoneView(data, res);
     } else {
       showMsg(res.error || 'حصل خطأ في الحفظ', false);
     }
