@@ -25,6 +25,8 @@
   .checks label { font-weight: normal; margin: 8px 0; display: flex; align-items: center; gap: 8px; color: #0B2545; font-size: 15px; }
   .checks input { width: 18px; height: 18px; margin: 0; padding: 0; }
   .forget { display: block; margin-top: 6px; background: none; border: none; color: #003366; text-decoration: underline; font-size: 13px; cursor: pointer; padding: 0; }
+  .info { margin-top: 8px; color: #003366; font-weight: bold; font-size: 14px; min-height: 0; }
+  .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; min-height: 0; }
 
   input.invalid { border: 2px solid #c0392b; background: #FDEDEC; }
   .opts.invalid .opt, .status-grid.invalid .opt { border: 2px solid #c0392b; background: #FDEDEC; }
@@ -74,6 +76,7 @@
 
       <label class="title">اسم المندوب</label>
       <input id="runnerName" readonly>
+      <div class="info" id="runnerInfo"></div>
 
       <label class="title">الإدارة *</label>
       <div class="opts" id="deptGroup" data-group>
@@ -84,6 +87,7 @@
 
       <label class="title">سيريال الميعاد *</label>
       <input id="serial" inputmode="numeric" data-group>
+      <div class="warn" id="serialWarn"></div>
 
       <label class="title">نوع المنتج</label>
       <div class="checks">
@@ -235,8 +239,41 @@ document.addEventListener('change', function(e) {
   if (g) g.classList.remove('invalid');
 });
 
+// عدد مواعيد المندوب بتاريخ الميعاد
+function refreshCount() {
+  const code = v('runnerCode');
+  const name = v('runnerName');
+  const date = v('date');
+  const box = document.getElementById('runnerInfo');
+  if (!code || !name || !date) { box.textContent = ''; return; }
+  const token = code + '|' + date;
+  box.dataset.token = token;
+  jsonp({ action: 'count', code: code, date: date }, 15000)
+    .then(function(res) {
+      if (box.dataset.token !== token) return;
+      box.textContent = 'عدد المواعيد اللي دخلها ' + name + ' بتاريخ ' + date + ': ' + res.count;
+    })
+    .catch(function() {});
+}
+
+document.getElementById('date').addEventListener('change', refreshCount);
+
+// تحذير السيريال المكرر
+let serialTimer = null;
 document.getElementById('serial').addEventListener('input', function() {
   this.value = this.value.replace(/[^0-9]/g, '');
+  const val = this.value;
+  const warn = document.getElementById('serialWarn');
+  clearTimeout(serialTimer);
+  if (!val) { warn.textContent = ''; return; }
+  serialTimer = setTimeout(function() {
+    jsonp({ action: 'checkserial', serial: val }, 15000)
+      .then(function(res) {
+        if (document.getElementById('serial').value !== val) return;
+        warn.textContent = res.exists ? 'تم إدخال هذا السيريال من قبل' : '';
+      })
+      .catch(function() {});
+  }, 500);
 });
 
 let lookupTimer = null;
@@ -253,9 +290,9 @@ function forgetRunner() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   document.getElementById('runnerCode').value = '';
   document.getElementById('runnerName').value = '';
+  document.getElementById('runnerInfo').textContent = '';
 }
 
-// "مش أنا؟" هو الوحيد اللي بيمسح الكود
 document.getElementById('forgetBtn').addEventListener('click', function() {
   forgetRunner();
   showMsg('', true);
@@ -265,7 +302,11 @@ function lookupRunner() {
   const code = v('runnerCode');
   const nameBox = document.getElementById('runnerName');
   clearTimeout(lookupTimer);
-  if (!code) { nameBox.value = ''; return; }
+  if (!code) {
+    nameBox.value = '';
+    document.getElementById('runnerInfo').textContent = '';
+    return;
+  }
   lookupTimer = setTimeout(function() {
     jsonp({ action: 'runner', code: code }, 15000)
       .then(function(res) {
@@ -274,8 +315,10 @@ function lookupRunner() {
           nameBox.value = res.name;
           rememberRunner(code);
           showMsg('', true);
+          refreshCount();
         } else {
           nameBox.value = '';
+          document.getElementById('runnerInfo').textContent = '';
           showMsg('الكود ده مش موجود، كلّم المسؤول', false);
         }
       })
@@ -358,14 +401,15 @@ function showDoneView(data, count) {
   window.scrollTo(0, 0);
 }
 
-// يفضّي الحقول بس، من غير ما يمسح كود المندوب
 function resetAppointmentFields() {
   ['serial','notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('serialWarn').textContent = '';
   document.querySelectorAll('input[name="shift"], input[name="department"], input[name="status"], input[name="reason"]').forEach(r => r.checked = false);
   document.querySelectorAll('input[name="att"], input[name="product"]').forEach(c => c.checked = false);
   updateStatusSections();
   setNow();
   showMsg('', true);
+  refreshCount();
 }
 
 document.getElementById('newBtn').addEventListener('click', function() {
@@ -373,7 +417,6 @@ document.getElementById('newBtn').addEventListener('click', function() {
   showFormView();
 });
 
-// خروج: يرجّع الفورم فاضي بس، ومايمسحش كود المندوب
 document.getElementById('exitBtn').addEventListener('click', function() {
   resetAppointmentFields();
   showFormView();
