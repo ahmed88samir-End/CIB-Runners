@@ -18,15 +18,19 @@
 
   button { width: 100%; min-height: 48px; margin-top: 14px; padding: 12px; background: #0B3C6F; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
 
-  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-  .sbox { border-radius: 10px; padding: 12px 8px; text-align: center; }
-  .sbox .n { font-size: 22px; font-weight: bold; }
-  .sbox .l { font-size: 13px; margin-top: 4px; font-weight: bold; }
-  .sbox.total { background: #F7F9FC; color: #0B3C6F; grid-column: 1 / -1; }
-  .sbox.runners { background: #F7F9FC; color: #0B3C6F; }
-  .sbox.active { background: #F7F9FC; color: #0B3C6F; }
-  .sbox.ok { background: #E8F8EE; color: #1e8449; }
-  .sbox.notok { background: #FDEDEC; color: #c0392b; }
+  .summary { margin-top: 16px; }
+  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sbox { border-radius: 10px; padding: 12px 8px; text-align: center; background: #F7F9FC; color: #0B3C6F; }
+  .sbox .n { font-size: 20px; font-weight: bold; }
+  .sbox .l { font-size: 12px; margin-top: 4px; font-weight: bold; }
+
+  .shiftcard { border: 1px solid #D5DCE6; border-radius: 10px; padding: 12px; margin-top: 8px; background: #FFFFFF; }
+  .shiftcard .stitle { font-size: 14px; font-weight: bold; color: #0B3C6F; margin-bottom: 8px; }
+  .srow { display: flex; gap: 6px; }
+  .srow div { flex: 1; text-align: center; padding: 8px 2px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+  .t-total { background: #F7F9FC; color: #0B3C6F; border: 1px solid #D5DCE6; }
+  .t-ok { background: #E8F8EE; color: #1e8449; }
+  .t-notok { background: #FDEDEC; color: #c0392b; }
 
   .runner { border: 1px solid #EEF1F5; border-radius: 10px; padding: 12px; margin-top: 10px; }
   .runner.none { border-color: #c0392b; background: #FDF6F5; }
@@ -63,11 +67,12 @@
 
     <div id="result" style="display:none;">
       <div class="summary">
-        <div class="sbox runners"><div class="n" id="sRunners">0</div><div class="l">عدد المناديب</div></div>
-        <div class="sbox active"><div class="n" id="sActive">0</div><div class="l">سجّلوا مواعيد</div></div>
-        <div class="sbox total"><div class="n" id="sTotal">0</div><div class="l">إجمالي المواعيد</div></div>
-        <div class="sbox ok"><div class="n" id="sOk">0</div><div class="l">OK</div></div>
-        <div class="sbox notok"><div class="n" id="sNotOk">0</div><div class="l">Not OK</div></div>
+        <div class="sgrid">
+          <div class="sbox"><div class="n" id="sRunners">0</div><div class="l">عدد المناديب</div></div>
+          <div class="sbox"><div class="n" id="sActive">0</div><div class="l">سجّلوا مواعيد</div></div>
+        </div>
+        <div id="shiftSummary"></div>
+        <div class="shiftcard" id="allSummary"></div>
       </div>
       <div id="list"></div>
     </div>
@@ -144,6 +149,17 @@ document.getElementById('showBtn').addEventListener('click', function() {
     });
 });
 
+function shiftCard(title, t) {
+  return '<div class="shiftcard">' +
+    '<div class="stitle">' + title + '</div>' +
+    '<div class="srow">' +
+      '<div class="t-total">الإجمالي: ' + t.total + '</div>' +
+      '<div class="t-ok">OK: ' + t.ok + '</div>' +
+      '<div class="t-notok">Not OK: ' + t.notOk + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
 function shiftBlock(name, s) {
   return '<div class="shift">' +
     '<div class="shift-name">' + name + '</div>' +
@@ -157,15 +173,27 @@ function shiftBlock(name, s) {
 
 function render(rows) {
   const active = rows.filter(function(r) { return r.total > 0; }).length;
-  const total = rows.reduce(function(a, r) { return a + r.total; }, 0);
-  const ok = rows.reduce(function(a, r) { return a + r.ok; }, 0);
-  const notOk = total - ok;
+
+  const morning = { total: 0, ok: 0, notOk: 0 };
+  const evening = { total: 0, ok: 0, notOk: 0 };
+  rows.forEach(function(r) {
+    const m = r.shifts['صباحي'];
+    const e = r.shifts['مسائي'];
+    morning.total += m.total; morning.ok += m.ok; morning.notOk += m.notOk;
+    evening.total += e.total; evening.ok += e.ok; evening.notOk += e.notOk;
+  });
+  const all = {
+    total: morning.total + evening.total,
+    ok: morning.ok + evening.ok,
+    notOk: morning.notOk + evening.notOk
+  };
 
   document.getElementById('sRunners').textContent = rows.length;
   document.getElementById('sActive').textContent = active;
-  document.getElementById('sTotal').textContent = total;
-  document.getElementById('sOk').textContent = ok;
-  document.getElementById('sNotOk').textContent = notOk;
+  document.getElementById('shiftSummary').innerHTML =
+    shiftCard('إجمالي الشيفت الصباحي', morning) +
+    shiftCard('إجمالي الشيفت المسائي', evening);
+  document.getElementById('allSummary').innerHTML = shiftCard('الإجمالي الكلي', all);
 
   rows.sort(function(a, b) { return a.total - b.total || a.name.localeCompare(b.name, 'ar'); });
 
