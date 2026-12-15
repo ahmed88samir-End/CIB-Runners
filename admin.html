@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Tahoma, sans-serif; background: #F2F4F8; margin: 0; padding: 0 0 30px 0; color: #0B2545; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 12px; }
+
+  .header { background: #0B3C6F; border-radius: 12px 12px 0 0; padding: 16px; text-align: center; border-bottom: 3px solid #f48220; }
+  .header h1 { margin: 0; color: #FFFFFF; font-size: 18px; }
+
+  .card { background: #FFFFFF; padding: 16px; border-radius: 0 0 12px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+
+  label { display: block; margin-top: 10px; color: #0B3C6F; font-weight: bold; font-size: 14px; }
+  input { width: 100%; padding: 11px; margin-top: 5px; font-size: 16px; border: 1px solid #D5DCE6; border-radius: 8px; font-family: inherit; }
+
+  button { width: 100%; min-height: 48px; margin-top: 14px; padding: 12px; background: #0B3C6F; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .sbox { background: #F7F9FC; border-radius: 10px; padding: 10px; text-align: center; }
+  .sbox .n { font-size: 20px; font-weight: bold; color: #0B3C6F; }
+  .sbox .l { font-size: 12px; color: #6B7A90; margin-top: 2px; }
+
+  .runner { border: 1px solid #EEF1F5; border-radius: 10px; padding: 12px; margin-top: 10px; }
+  .runner.none { border-color: #c0392b; background: #FDF6F5; }
+  .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
+  .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
+  .rstats { display: flex; gap: 8px; margin-top: 8px; }
+  .rstats div { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+  .s-total { background: #F7F9FC; color: #0B3C6F; }
+  .s-ok { background: #E8F8EE; color: #1e8449; }
+  .s-notok { background: #FDEDEC; color: #c0392b; }
+  .flag { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 12px; background: #c0392b; color: #fff; font-size: 12px; font-weight: bold; }
+
+  .msg { margin-top: 12px; text-align: center; font-weight: bold; font-size: 14px; min-height: 18px; }
+  .msg.err { color: #c0392b; }
+  .msg.ok { color: #1e8449; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header"><h1>لوحة متابعة المناديب</h1></div>
+  <div class="card">
+
+    <label>كلمة السر</label>
+    <input type="password" id="key" autocomplete="off">
+
+    <label>التاريخ</label>
+    <input type="date" id="date">
+
+    <button id="showBtn">عرض</button>
+    <div class="msg" id="msg"></div>
+
+    <div id="result" style="display:none;">
+      <div class="summary">
+        <div class="sbox"><div class="n" id="sRunners">0</div><div class="l">عدد المناديب</div></div>
+        <div class="sbox"><div class="n" id="sActive">0</div><div class="l">سجّلوا مواعيد</div></div>
+        <div class="sbox"><div class="n" id="sTotal">0</div><div class="l">إجمالي المواعيد</div></div>
+        <div class="sbox"><div class="n" id="sOk">0</div><div class="l">OK / Not OK</div></div>
+      </div>
+      <div id="list"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbwDxGHksq_KUc-uabgW6sIhfVGAgKiex9N35FGboP6IGKWj47jUJoXTRQoovwomKBDgZA/exec';
+
+function jsonp(params, timeoutMs) {
+  return new Promise(function(resolve, reject) {
+    const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const qs = Object.keys(params)
+      .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(params[k]))
+      .join('&');
+    const s = document.createElement('script');
+    const timer = setTimeout(function() { cleanup(); reject(new Error('timeout')); }, timeoutMs || 20000);
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[cbName] = function(res) { cleanup(); resolve(res); };
+    s.onerror = function() { cleanup(); reject(new Error('network')); };
+    s.src = API_URL + '?' + qs + '&callback=' + cbName;
+    document.body.appendChild(s);
+  });
+}
+
+const KEY_STORAGE = 'cib_admin_key';
+
+(function init() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('date').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  try {
+    const saved = localStorage.getItem(KEY_STORAGE);
+    if (saved) document.getElementById('key').value = saved;
+  } catch (e) {}
+})();
+
+function showMsg(text, ok) {
+  const m = document.getElementById('msg');
+  m.className = 'msg ' + (ok ? 'ok' : 'err');
+  m.textContent = text;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+document.getElementById('showBtn').addEventListener('click', function() {
+  const key = document.getElementById('key').value.trim();
+  const date = document.getElementById('date').value;
+  if (!key || !date) { showMsg('اكتب كلمة السر واختار التاريخ', false); return; }
+
+  showMsg('جاري التحميل...', true);
+  jsonp({ action: 'dashboard', key: key, date: date }, 20000)
+    .then(function(res) {
+      if (!res.ok) {
+        showMsg(res.error || 'مش مسموح', false);
+        document.getElementById('result').style.display = 'none';
+        return;
+      }
+      try { localStorage.setItem(KEY_STORAGE, key); } catch (e) {}
+      showMsg('', true);
+      render(res.rows || []);
+    })
+    .catch(function() {
+      showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+    });
+});
+
+function render(rows) {
+  const active = rows.filter(function(r) { return r.total > 0; }).length;
+  const total = rows.reduce(function(a, r) { return a + r.total; }, 0);
+  const ok = rows.reduce(function(a, r) { return a + r.ok; }, 0);
+  const notOk = total - ok;
+
+  document.getElementById('sRunners').textContent = rows.length;
+  document.getElementById('sActive').textContent = active;
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('sOk').textContent = ok + ' / ' + notOk;
+
+  rows.sort(function(a, b) { return a.total - b.total || a.name.localeCompare(b.name, 'ar'); });
+
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  rows.forEach(function(r) {
+    const div = document.createElement('div');
+    div.className = 'runner' + (r.total === 0 ? ' none' : '');
+    div.innerHTML =
+      '<div class="rname">' + esc(r.name) + '</div>' +
+      '<div class="rcode">الكود: ' + esc(r.code) + '</div>' +
+      (r.total === 0 ? '<span class="flag">لم يسجل أي مواعيد</span>' : '') +
+      '<div class="rstats">' +
+        '<div class="s-total">المواعيد: ' + r.total + '</div>' +
+        '<div class="s-ok">OK: ' + r.ok + '</div>' +
+        '<div class="s-notok">Not OK: ' + r.notOk + '</div>' +
+      '</div>';
+    list.appendChild(div);
+  });
+
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+</body>
+</html>
