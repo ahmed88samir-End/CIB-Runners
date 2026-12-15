@@ -32,12 +32,15 @@
   .runner.none { border-color: #c0392b; background: #FDF6F5; }
   .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
   .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
-  .rstats { display: flex; gap: 8px; margin-top: 8px; }
-  .rstats div { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; font-size: 13px; font-weight: bold; }
-  .s-total { background: #F7F9FC; color: #0B3C6F; }
+  .flag { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 12px; background: #c0392b; color: #fff; font-size: 12px; font-weight: bold; }
+
+  .shift { margin-top: 8px; padding: 8px; border-radius: 8px; background: #F7F9FC; }
+  .shift-name { font-size: 13px; font-weight: bold; color: #0B3C6F; margin-bottom: 6px; }
+  .rstats { display: flex; gap: 6px; }
+  .rstats div { flex: 1; text-align: center; padding: 7px 2px; border-radius: 8px; font-size: 12px; font-weight: bold; }
+  .s-total { background: #FFFFFF; color: #0B3C6F; border: 1px solid #D5DCE6; }
   .s-ok { background: #E8F8EE; color: #1e8449; }
   .s-notok { background: #FDEDEC; color: #c0392b; }
-  .flag { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 12px; background: #c0392b; color: #fff; font-size: 12px; font-weight: bold; }
 
   .msg { margin-top: 12px; text-align: center; font-weight: bold; font-size: 14px; min-height: 18px; }
   .msg.err { color: #c0392b; }
@@ -141,6 +144,17 @@ document.getElementById('showBtn').addEventListener('click', function() {
     });
 });
 
+function shiftBlock(name, s) {
+  return '<div class="shift">' +
+    '<div class="shift-name">' + name + '</div>' +
+    '<div class="rstats">' +
+      '<div class="s-total">المواعيد: ' + s.total + '</div>' +
+      '<div class="s-ok">OK: ' + s.ok + '</div>' +
+      '<div class="s-notok">Not OK: ' + s.notOk + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
 function render(rows) {
   const active = rows.filter(function(r) { return r.total > 0; }).length;
   const total = rows.reduce(function(a, r) { return a + r.total; }, 0);
@@ -164,11 +178,8 @@ function render(rows) {
       '<div class="rname">' + esc(r.name) + '</div>' +
       '<div class="rcode">الكود: ' + esc(r.code) + '</div>' +
       (r.total === 0 ? '<span class="flag">لم يسجل أي مواعيد</span>' : '') +
-      '<div class="rstats">' +
-        '<div class="s-total">المواعيد: ' + r.total + '</div>' +
-        '<div class="s-ok">OK: ' + r.ok + '</div>' +
-        '<div class="s-notok">Not OK: ' + r.notOk + '</div>' +
-      '</div>';
+      shiftBlock('الشيفت الصباحي', r.shifts['صباحي']) +
+      shiftBlock('الشيفت المسائي', r.shifts['مسائي']);
     list.appendChild(div);
   });
 
