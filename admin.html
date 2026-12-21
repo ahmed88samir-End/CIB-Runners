@@ -22,19 +22,36 @@
   .msg.err { color: #c0392b; }
   .msg.ok { color: #1e8449; }
 
-  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .overall { margin-top: 14px; border: 1px solid #D5DCE6; border-radius: 10px; padding: 12px; background: #F7F9FC; text-align: center; }
+  .overall .n { font-size: 22px; font-weight: bold; color: #0B3C6F; }
+  .overall .l { font-size: 13px; color: #0B3C6F; font-weight: bold; margin-top: 2px; }
+
+  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .tcard { border: 1px solid #D5DCE6; border-radius: 10px; padding: 10px; background: #FFFFFF; }
   .tcard .ttl { font-size: 13px; font-weight: bold; color: #0B3C6F; margin-bottom: 6px; }
+  .tcard .tot { text-align: center; font-size: 14px; font-weight: bold; color: #0B3C6F; background: #F7F9FC; border-radius: 8px; padding: 6px; margin-bottom: 6px; }
   .tcard .row { display: flex; gap: 6px; }
   .tcard .row div { flex: 1; text-align: center; padding: 7px 2px; border-radius: 8px; font-size: 12px; font-weight: bold; }
   .t-ok { background: #E8F8EE; color: #1e8449; }
   .t-notok { background: #FDEDEC; color: #c0392b; }
 
-  .runner { border: 1px solid #EEF1F5; border-radius: 10px; padding: 12px; margin-top: 12px; }
-  .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
-  .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
-  .shift-title { margin-top: 10px; font-size: 13px; font-weight: bold; color: #0B3C6F; }
-  .item { display: flex; align-items: center; gap: 6px; justify-content: space-between; border: 1px solid #E3E8F0; border-radius: 8px; padding: 8px; margin-top: 6px; background: #FAFBFD; }
+  .sectitle { margin-top: 16px; font-size: 14px; font-weight: bold; color: #0B3C6F; }
+
+  .runner { border: 1px solid #D5DCE6; border-radius: 10px; margin-top: 10px; background: #FFFFFF; overflow: hidden; }
+  .rhead { padding: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rhead:active { background: #F7F9FC; }
+  .rinfo .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
+  .rinfo .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
+  .rstat { text-align: left; font-size: 12px; font-weight: bold; }
+  .rstat .tot { color: #0B3C6F; }
+  .rstat .ok { color: #1e8449; }
+  .rstat .notok { color: #c0392b; }
+  .arrow { font-size: 14px; color: #0B3C6F; margin-right: 4px; }
+
+  .rbody { display: none; border-top: 1px solid #EEF1F5; padding: 10px 12px 12px 12px; background: #FAFBFD; }
+  .runner.open .rbody { display: block; }
+  .shift-title { margin-top: 8px; font-size: 13px; font-weight: bold; color: #0B3C6F; }
+  .item { display: flex; align-items: center; gap: 6px; justify-content: space-between; border: 1px solid #E3E8F0; border-radius: 8px; padding: 8px; margin-top: 6px; background: #FFFFFF; }
   .item .info { font-size: 13px; flex: 1; }
   .item .info b { color: #0B3C6F; }
   .item select { width: auto; padding: 6px; font-size: 13px; margin: 0; }
@@ -60,9 +77,15 @@
     <div class="msg" id="msg"></div>
 
     <div id="result" style="display:none;">
+      <div class="overall">
+        <div class="n" id="allTotal">0</div>
+        <div class="l">إجمالي المواعيد في اليوم</div>
+      </div>
+
       <div class="sgrid">
         <div class="tcard">
           <div class="ttl">الشيفت الصباحي</div>
+          <div class="tot">إجمالي المواعيد: <span id="mTotal">0</span></div>
           <div class="row">
             <div class="t-ok" id="mOk">OK: 0</div>
             <div class="t-notok" id="mNotOk">Not OK: 0</div>
@@ -70,13 +93,18 @@
         </div>
         <div class="tcard">
           <div class="ttl">الشيفت المسائي</div>
+          <div class="tot">إجمالي المواعيد: <span id="eTotal">0</span></div>
           <div class="row">
             <div class="t-ok" id="eOk">OK: 0</div>
             <div class="t-notok" id="eNotOk">Not OK: 0</div>
           </div>
         </div>
       </div>
-      <div id="list"></div>
+
+      <div id="managerSection" style="display:none;">
+        <div class="sectitle">المناديب</div>
+        <div id="list"></div>
+      </div>
     </div>
 
   </div>
@@ -161,38 +189,82 @@ document.getElementById('showBtn').addEventListener('click', function() {
 function render(res) {
   const m = res.totals['صباحي'];
   const e = res.totals['مسائي'];
+  const mTotal = m.ok + m.notOk;
+  const eTotal = e.ok + e.notOk;
+
+  document.getElementById('allTotal').textContent = mTotal + eTotal;
+  document.getElementById('mTotal').textContent = mTotal;
   document.getElementById('mOk').textContent = 'OK: ' + m.ok;
   document.getElementById('mNotOk').textContent = 'Not OK: ' + m.notOk;
+  document.getElementById('eTotal').textContent = eTotal;
   document.getElementById('eOk').textContent = 'OK: ' + e.ok;
   document.getElementById('eNotOk').textContent = 'Not OK: ' + e.notOk;
 
   const list = document.getElementById('list');
   list.innerHTML = '';
-  if (res.role === 'مدير' && res.rows) {
-    res.rows.forEach(function(r) {
-      const div = document.createElement('div');
-      div.className = 'runner';
-      div.innerHTML = '<div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div>';
-      ['صباحي', 'مسائي'].forEach(function(shift) {
-        const items = r.shifts[shift] || [];
-        const title = document.createElement('div');
-        title.className = 'shift-title';
-        title.textContent = 'الشيفت ' + shift + ' (' + items.length + ')';
-        div.appendChild(title);
-        if (items.length === 0) {
-          const em = document.createElement('div');
-          em.className = 'empty';
-          em.textContent = 'مفيش مواعيد';
-          div.appendChild(em);
-        }
-        items.forEach(function(it) {
-          div.appendChild(buildItem(r.code, it));
-        });
-      });
-      list.appendChild(div);
+  const isManager = (res.role === 'مدير' && res.rows);
+  document.getElementById('managerSection').style.display = isManager ? 'block' : 'none';
+
+  if (isManager) {
+    const rows = res.rows.slice().sort(function(a, b) {
+      return (b.shifts['صباحي'].length + b.shifts['مسائي'].length) - (a.shifts['صباحي'].length + a.shifts['مسائي'].length)
+        || a.name.localeCompare(b.name, 'ar');
+    });
+    rows.forEach(function(r) {
+      list.appendChild(buildRunner(r));
     });
   }
+
   document.getElementById('result').style.display = 'block';
+}
+
+function countOk(items) {
+  return items.filter(function(it) { return it.status === 'وقع'; }).length;
+}
+
+function buildRunner(r) {
+  const morning = r.shifts['صباحي'];
+  const evening = r.shifts['مسائي'];
+  const total = morning.length + evening.length;
+  const ok = countOk(morning) + countOk(evening);
+  const notOk = total - ok;
+
+  const div = document.createElement('div');
+  div.className = 'runner';
+
+  const head = document.createElement('div');
+  head.className = 'rhead';
+  head.innerHTML =
+    '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div></div>' +
+    '<div class="rstat"><div class="tot">المواعيد: ' + total + '</div><div class="ok">OK: ' + ok + '</div><div class="notok">Not OK: ' + notOk + '</div></div>' +
+    '<span class="arrow">▼</span>';
+  head.addEventListener('click', function() {
+    div.classList.toggle('open');
+    head.querySelector('.arrow').textContent = div.classList.contains('open') ? '▲' : '▼';
+  });
+  div.appendChild(head);
+
+  const body = document.createElement('div');
+  body.className = 'rbody';
+  ['صباحي', 'مسائي'].forEach(function(shift) {
+    const items = r.shifts[shift] || [];
+    const title = document.createElement('div');
+    title.className = 'shift-title';
+    title.textContent = 'الشيفت ' + shift + ' (' + items.length + ')';
+    body.appendChild(title);
+    if (items.length === 0) {
+      const em = document.createElement('div');
+      em.className = 'empty';
+      em.textContent = 'مفيش مواعيد';
+      body.appendChild(em);
+    }
+    items.forEach(function(it) {
+      body.appendChild(buildItem(r.code, it));
+    });
+  });
+  div.appendChild(body);
+
+  return div;
 }
 
 function buildItem(code, it) {
@@ -212,6 +284,7 @@ function buildItem(code, it) {
     if (s === it.status) o.selected = true;
     sel.appendChild(o);
   });
+  sel.addEventListener('click', function(e) { e.stopPropagation(); });
   sel.addEventListener('change', function() {
     showMsg('جاري الحفظ...', true);
     jsonp({ action: 'update', user: session.user, key: session.key, code: code, date: session.date, serial: it.serial, status: sel.value }, 20000)
@@ -227,7 +300,8 @@ function buildItem(code, it) {
   const del = document.createElement('button');
   del.className = 'del';
   del.textContent = 'حذف';
-  del.addEventListener('click', function() {
+  del.addEventListener('click', function(e) {
+    e.stopPropagation();
     if (!confirm('متأكد إنك عايز تحذف السيريال ' + it.serial + '؟')) return;
     showMsg('جاري الحذف...', true);
     jsonp({ action: 'delete', user: session.user, key: session.key, code: code, date: session.date, serial: it.serial }, 20000)
