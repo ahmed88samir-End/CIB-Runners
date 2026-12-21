@@ -56,8 +56,11 @@
   <div class="header"><h1>لوحة متابعة المناديب</h1></div>
   <div class="card">
 
+    <label>اسم المستخدم</label>
+    <input id="user" autocomplete="off">
+
     <label>كلمة السر</label>
-    <input type="password" id="key" autocomplete="off">
+    <input type="password" id="key" autocomplete="new-password">
 
     <label>التاريخ</label>
     <input type="date" id="date">
@@ -103,15 +106,15 @@ function jsonp(params, timeoutMs) {
   });
 }
 
-const KEY_STORAGE = 'cib_admin_key';
+const USER_STORAGE = 'cib_admin_user';
 
 (function init() {
   const d = new Date();
   const pad = n => String(n).padStart(2, '0');
   document.getElementById('date').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   try {
-    const saved = localStorage.getItem(KEY_STORAGE);
-    if (saved) document.getElementById('key').value = saved;
+    const savedUser = localStorage.getItem(USER_STORAGE);
+    if (savedUser) document.getElementById('user').value = savedUser;
   } catch (e) {}
 })();
 
@@ -128,19 +131,21 @@ function esc(s) {
 }
 
 document.getElementById('showBtn').addEventListener('click', function() {
-  const key = document.getElementById('key').value.trim();
+  const user = document.getElementById('user').value.trim();
+  const key = document.getElementById('key').value;
   const date = document.getElementById('date').value;
-  if (!key || !date) { showMsg('اكتب كلمة السر واختار التاريخ', false); return; }
+  if (!user || !key || !date) { showMsg('اكتب اسم المستخدم وكلمة السر واختار التاريخ', false); return; }
 
   showMsg('جاري التحميل...', true);
-  jsonp({ action: 'dashboard', key: key, date: date }, 20000)
+  jsonp({ action: 'dashboard', user: user, key: key, date: date }, 20000)
     .then(function(res) {
       if (!res.ok) {
         showMsg(res.error || 'مش مسموح', false);
         document.getElementById('result').style.display = 'none';
         return;
       }
-      try { localStorage.setItem(KEY_STORAGE, key); } catch (e) {}
+      try { localStorage.setItem(USER_STORAGE, user); } catch (e) {}
+      document.getElementById('key').value = '';
       showMsg('', true);
       render(res.rows || []);
     })
@@ -195,21 +200,22 @@ function render(rows) {
     shiftCard('إجمالي الشيفت المسائي', evening);
   document.getElementById('allSummary').innerHTML = shiftCard('الإجمالي الكلي', all);
 
-  rows.sort(function(a, b) { return a.total - b.total || a.name.localeCompare(b.name, 'ar'); });
-
   const list = document.getElementById('list');
   list.innerHTML = '';
-  rows.forEach(function(r) {
-    const div = document.createElement('div');
-    div.className = 'runner' + (r.total === 0 ? ' none' : '');
-    div.innerHTML =
-      '<div class="rname">' + esc(r.name) + '</div>' +
-      '<div class="rcode">الكود: ' + esc(r.code) + '</div>' +
-      (r.total === 0 ? '<span class="flag">لم يسجل أي مواعيد</span>' : '') +
-      shiftBlock('الشيفت الصباحي', r.shifts['صباحي']) +
-      shiftBlock('الشيفت المسائي', r.shifts['مسائي']);
-    list.appendChild(div);
-  });
+  if (rows.length && rows[0].name !== '—') {
+    rows.sort(function(a, b) { return a.total - b.total || a.name.localeCompare(b.name, 'ar'); });
+    rows.forEach(function(r) {
+      const div = document.createElement('div');
+      div.className = 'runner' + (r.total === 0 ? ' none' : '');
+      div.innerHTML =
+        '<div class="rname">' + esc(r.name) + '</div>' +
+        '<div class="rcode">الكود: ' + esc(r.code) + '</div>' +
+        (r.total === 0 ? '<span class="flag">لم يسجل أي مواعيد</span>' : '') +
+        shiftBlock('الشيفت الصباحي', r.shifts['صباحي']) +
+        shiftBlock('الشيفت المسائي', r.shifts['مسائي']);
+      list.appendChild(div);
+    });
+  }
 
   document.getElementById('result').style.display = 'block';
 }
