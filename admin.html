@@ -45,11 +45,11 @@
   .rinfo .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
   .rinfo .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
 
-  .rstat { width: 120px; flex: 0 0 120px; font-size: 12px; font-weight: bold; }
+  .rstat { width: 130px; flex: 0 0 130px; font-size: 12px; font-weight: bold; }
   .rstat .line { display: flex; justify-content: space-between; padding: 2px 0; }
-  .rstat .tot { color: #0B3C6F; }
-  .rstat .ok { color: #1e8449; }
-  .rstat .notok { color: #c0392b; }
+  .rstat .mor { color: #0B3C6F; }
+  .rstat .eve { color: #0B3C6F; }
+  .rstat .sum { color: #FFFFFF; background: #0B3C6F; border-radius: 6px; padding: 3px 6px; margin-top: 3px; }
 
   .arrow { width: 16px; flex: 0 0 16px; text-align: center; font-size: 13px; color: #0B3C6F; }
   .runner:not(.clickable) .arrow { visibility: hidden; }
@@ -190,7 +190,7 @@ document.getElementById('showBtn').addEventListener('click', function() {
   loadDashboard();
 });
 
-// يرجّع OK و Not OK لأي شيفت (من قايمة سيريالات أو من أرقام جاهزة)
+// يرجّع عدد المواعيد وOK وNot OK لأي شيفت (من قايمة سيريالات أو من أرقام جاهزة)
 function countsOf(v) {
   if (Array.isArray(v)) {
     const ok = v.filter(function(it) { return it.status === 'وقع'; }).length;
@@ -229,16 +229,10 @@ function render(res) {
   document.getElementById('result').style.display = 'block';
 }
 
-function statLine(cls, label, value) {
-  return '<div class="line ' + cls + '"><span>' + label + '</span><span>' + value + '</span></div>';
-}
-
 function buildRunner(r, isManager) {
   const morning = countsOf(r.shifts['صباحي']);
   const evening = countsOf(r.shifts['مسائي']);
-  const total = morning.total + evening.total;
-  const ok = morning.ok + evening.ok;
-  const notOk = morning.notOk + evening.notOk;
+  const sum = morning.total + evening.total;
 
   const div = document.createElement('div');
   div.className = 'runner' + (isManager ? ' clickable' : '');
@@ -248,9 +242,9 @@ function buildRunner(r, isManager) {
   head.innerHTML =
     '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div></div>' +
     '<div class="rstat">' +
-      statLine('tot', 'المواعيد', total) +
-      statLine('ok', 'OK', ok) +
-      statLine('notok', 'Not OK', notOk) +
+      '<div class="line mor"><span>الشيفت الصباحي</span><span>' + morning.total + '</span></div>' +
+      '<div class="line eve"><span>الشيفت المسائي</span><span>' + evening.total + '</span></div>' +
+      '<div class="line sum"><span>المجموع</span><span>' + sum + '</span></div>' +
     '</div>' +
     '<div class="arrow">▼</div>';
   div.appendChild(head);
