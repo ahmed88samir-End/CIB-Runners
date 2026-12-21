@@ -14,41 +14,32 @@
   .card { background: #FFFFFF; padding: 16px; border-radius: 0 0 12px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
 
   label { display: block; margin-top: 10px; color: #0B3C6F; font-weight: bold; font-size: 14px; }
-  input { width: 100%; padding: 11px; margin-top: 5px; font-size: 16px; border: 1px solid #D5DCE6; border-radius: 8px; font-family: inherit; }
+  input, select { width: 100%; padding: 11px; margin-top: 5px; font-size: 16px; border: 1px solid #D5DCE6; border-radius: 8px; font-family: inherit; background: #FFFFFF; }
 
-  button { width: 100%; min-height: 48px; margin-top: 14px; padding: 12px; background: #0B3C6F; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
-
-  .summary { margin-top: 16px; }
-  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .sbox { border-radius: 10px; padding: 12px 8px; text-align: center; background: #F7F9FC; color: #0B3C6F; }
-  .sbox .n { font-size: 20px; font-weight: bold; }
-  .sbox .l { font-size: 12px; margin-top: 4px; font-weight: bold; }
-
-  .shiftcard { border: 1px solid #D5DCE6; border-radius: 10px; padding: 12px; margin-top: 8px; background: #FFFFFF; }
-  .shiftcard .stitle { font-size: 14px; font-weight: bold; color: #0B3C6F; margin-bottom: 8px; }
-  .srow { display: flex; gap: 6px; }
-  .srow div { flex: 1; text-align: center; padding: 8px 2px; border-radius: 8px; font-size: 13px; font-weight: bold; }
-  .t-total { background: #F7F9FC; color: #0B3C6F; border: 1px solid #D5DCE6; }
-  .t-ok { background: #E8F8EE; color: #1e8449; }
-  .t-notok { background: #FDEDEC; color: #c0392b; }
-
-  .runner { border: 1px solid #EEF1F5; border-radius: 10px; padding: 12px; margin-top: 10px; }
-  .runner.none { border-color: #c0392b; background: #FDF6F5; }
-  .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
-  .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
-  .flag { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 12px; background: #c0392b; color: #fff; font-size: 12px; font-weight: bold; }
-
-  .shift { margin-top: 8px; padding: 8px; border-radius: 8px; background: #F7F9FC; }
-  .shift-name { font-size: 13px; font-weight: bold; color: #0B3C6F; margin-bottom: 6px; }
-  .rstats { display: flex; gap: 6px; }
-  .rstats div { flex: 1; text-align: center; padding: 7px 2px; border-radius: 8px; font-size: 12px; font-weight: bold; }
-  .s-total { background: #FFFFFF; color: #0B3C6F; border: 1px solid #D5DCE6; }
-  .s-ok { background: #E8F8EE; color: #1e8449; }
-  .s-notok { background: #FDEDEC; color: #c0392b; }
+  button.main { width: 100%; min-height: 48px; margin-top: 14px; padding: 12px; background: #0B3C6F; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
 
   .msg { margin-top: 12px; text-align: center; font-weight: bold; font-size: 14px; min-height: 18px; }
   .msg.err { color: #c0392b; }
   .msg.ok { color: #1e8449; }
+
+  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .tcard { border: 1px solid #D5DCE6; border-radius: 10px; padding: 10px; background: #FFFFFF; }
+  .tcard .ttl { font-size: 13px; font-weight: bold; color: #0B3C6F; margin-bottom: 6px; }
+  .tcard .row { display: flex; gap: 6px; }
+  .tcard .row div { flex: 1; text-align: center; padding: 7px 2px; border-radius: 8px; font-size: 12px; font-weight: bold; }
+  .t-ok { background: #E8F8EE; color: #1e8449; }
+  .t-notok { background: #FDEDEC; color: #c0392b; }
+
+  .runner { border: 1px solid #EEF1F5; border-radius: 10px; padding: 12px; margin-top: 12px; }
+  .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
+  .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
+  .shift-title { margin-top: 10px; font-size: 13px; font-weight: bold; color: #0B3C6F; }
+  .item { display: flex; align-items: center; gap: 6px; justify-content: space-between; border: 1px solid #E3E8F0; border-radius: 8px; padding: 8px; margin-top: 6px; background: #FAFBFD; }
+  .item .info { font-size: 13px; flex: 1; }
+  .item .info b { color: #0B3C6F; }
+  .item select { width: auto; padding: 6px; font-size: 13px; margin: 0; }
+  .item .del { padding: 6px 10px; border: none; border-radius: 8px; background: #c0392b; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .empty { font-size: 12px; color: #6B7A90; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -56,26 +47,34 @@
   <div class="header"><h1>لوحة متابعة المناديب</h1></div>
   <div class="card">
 
-    <label>اسم المستخدم</label>
-    <input id="user" autocomplete="off">
+    <div id="loginBox">
+      <label>اسم المستخدم</label>
+      <input id="user" autocomplete="off">
+      <label>كلمة السر</label>
+      <input type="password" id="key" autocomplete="new-password">
+      <label>التاريخ</label>
+      <input type="date" id="date">
+      <button class="main" id="showBtn">عرض</button>
+    </div>
 
-    <label>كلمة السر</label>
-    <input type="password" id="key" autocomplete="new-password">
-
-    <label>التاريخ</label>
-    <input type="date" id="date">
-
-    <button id="showBtn">عرض</button>
     <div class="msg" id="msg"></div>
 
     <div id="result" style="display:none;">
-      <div class="summary">
-        <div class="sgrid">
-          <div class="sbox"><div class="n" id="sRunners">0</div><div class="l">عدد المناديب</div></div>
-          <div class="sbox"><div class="n" id="sActive">0</div><div class="l">سجّلوا مواعيد</div></div>
+      <div class="sgrid">
+        <div class="tcard">
+          <div class="ttl">الشيفت الصباحي</div>
+          <div class="row">
+            <div class="t-ok" id="mOk">OK: 0</div>
+            <div class="t-notok" id="mNotOk">Not OK: 0</div>
+          </div>
         </div>
-        <div id="shiftSummary"></div>
-        <div id="allSummary"></div>
+        <div class="tcard">
+          <div class="ttl">الشيفت المسائي</div>
+          <div class="row">
+            <div class="t-ok" id="eOk">OK: 0</div>
+            <div class="t-notok" id="eNotOk">Not OK: 0</div>
+          </div>
+        </div>
       </div>
       <div id="list"></div>
     </div>
@@ -85,6 +84,8 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwDxGHksq_KUc-uabgW6sIhfVGAgKiex9N35FGboP6IGKWj47jUJoXTRQoovwomKBDgZA/exec';
+
+let session = { user: '', key: '', date: '', role: '' };
 
 function jsonp(params, timeoutMs) {
   return new Promise(function(resolve, reject) {
@@ -106,14 +107,12 @@ function jsonp(params, timeoutMs) {
   });
 }
 
-const USER_STORAGE = 'cib_admin_user';
-
 (function init() {
   const d = new Date();
   const pad = n => String(n).padStart(2, '0');
   document.getElementById('date').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   try {
-    const savedUser = localStorage.getItem(USER_STORAGE);
+    const savedUser = localStorage.getItem('cib_admin_user');
     if (savedUser) document.getElementById('user').value = savedUser;
   } catch (e) {}
 })();
@@ -130,94 +129,118 @@ function esc(s) {
   });
 }
 
-document.getElementById('showBtn').addEventListener('click', function() {
-  const user = document.getElementById('user').value.trim();
-  const key = document.getElementById('key').value;
-  const date = document.getElementById('date').value;
-  if (!user || !key || !date) { showMsg('اكتب اسم المستخدم وكلمة السر واختار التاريخ', false); return; }
-
-  showMsg('جاري التحميل...', true);
-  jsonp({ action: 'dashboard', user: user, key: key, date: date }, 20000)
+function loadDashboard() {
+  jsonp({ action: 'dashboard', user: session.user, key: session.key, date: session.date }, 20000)
     .then(function(res) {
       if (!res.ok) {
         showMsg(res.error || 'مش مسموح', false);
         document.getElementById('result').style.display = 'none';
         return;
       }
-      try { localStorage.setItem(USER_STORAGE, user); } catch (e) {}
-      document.getElementById('key').value = '';
+      session.role = res.role;
       showMsg('', true);
-      render(res.rows || []);
+      render(res);
     })
     .catch(function() {
       showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
     });
+}
+
+document.getElementById('showBtn').addEventListener('click', function() {
+  const user = document.getElementById('user').value.trim();
+  const key = document.getElementById('key').value;
+  const date = document.getElementById('date').value;
+  if (!user || !key || !date) { showMsg('اكتب اسم المستخدم وكلمة السر واختار التاريخ', false); return; }
+
+  session = { user: user, key: key, date: date, role: '' };
+  try { localStorage.setItem('cib_admin_user', user); } catch (e) {}
+  showMsg('جاري التحميل...', true);
+  loadDashboard();
 });
 
-function shiftCard(title, t) {
-  return '<div class="shiftcard">' +
-    '<div class="stitle">' + title + '</div>' +
-    '<div class="srow">' +
-      '<div class="t-total">الإجمالي: ' + t.total + '</div>' +
-      '<div class="t-ok">OK: ' + t.ok + '</div>' +
-      '<div class="t-notok">Not OK: ' + t.notOk + '</div>' +
-    '</div>' +
-  '</div>';
-}
-
-function shiftBlock(name, s) {
-  return '<div class="shift">' +
-    '<div class="shift-name">' + name + '</div>' +
-    '<div class="rstats">' +
-      '<div class="s-total">المواعيد: ' + s.total + '</div>' +
-      '<div class="s-ok">OK: ' + s.ok + '</div>' +
-      '<div class="s-notok">Not OK: ' + s.notOk + '</div>' +
-    '</div>' +
-  '</div>';
-}
-
-function render(rows) {
-  const active = rows.filter(function(r) { return r.total > 0; }).length;
-
-  const morning = { total: 0, ok: 0, notOk: 0 };
-  const evening = { total: 0, ok: 0, notOk: 0 };
-  rows.forEach(function(r) {
-    const m = r.shifts['صباحي'];
-    const e = r.shifts['مسائي'];
-    morning.total += m.total; morning.ok += m.ok; morning.notOk += m.notOk;
-    evening.total += e.total; evening.ok += e.ok; evening.notOk += e.notOk;
-  });
-  const all = {
-    total: morning.total + evening.total,
-    ok: morning.ok + evening.ok,
-    notOk: morning.notOk + evening.notOk
-  };
-
-  document.getElementById('sRunners').textContent = rows.length;
-  document.getElementById('sActive').textContent = active;
-  document.getElementById('shiftSummary').innerHTML =
-    shiftCard('إجمالي الشيفت الصباحي', morning) +
-    shiftCard('إجمالي الشيفت المسائي', evening);
-  document.getElementById('allSummary').innerHTML = shiftCard('الإجمالي الكلي', all);
+function render(res) {
+  const m = res.totals['صباحي'];
+  const e = res.totals['مسائي'];
+  document.getElementById('mOk').textContent = 'OK: ' + m.ok;
+  document.getElementById('mNotOk').textContent = 'Not OK: ' + m.notOk;
+  document.getElementById('eOk').textContent = 'OK: ' + e.ok;
+  document.getElementById('eNotOk').textContent = 'Not OK: ' + e.notOk;
 
   const list = document.getElementById('list');
   list.innerHTML = '';
-  if (rows.length && rows[0].name !== '—') {
-    rows.sort(function(a, b) { return a.total - b.total || a.name.localeCompare(b.name, 'ar'); });
-    rows.forEach(function(r) {
+  if (res.role === 'مدير' && res.rows) {
+    res.rows.forEach(function(r) {
       const div = document.createElement('div');
-      div.className = 'runner' + (r.total === 0 ? ' none' : '');
-      div.innerHTML =
-        '<div class="rname">' + esc(r.name) + '</div>' +
-        '<div class="rcode">الكود: ' + esc(r.code) + '</div>' +
-        (r.total === 0 ? '<span class="flag">لم يسجل أي مواعيد</span>' : '') +
-        shiftBlock('الشيفت الصباحي', r.shifts['صباحي']) +
-        shiftBlock('الشيفت المسائي', r.shifts['مسائي']);
+      div.className = 'runner';
+      div.innerHTML = '<div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div>';
+      ['صباحي', 'مسائي'].forEach(function(shift) {
+        const items = r.shifts[shift] || [];
+        const title = document.createElement('div');
+        title.className = 'shift-title';
+        title.textContent = 'الشيفت ' + shift + ' (' + items.length + ')';
+        div.appendChild(title);
+        if (items.length === 0) {
+          const em = document.createElement('div');
+          em.className = 'empty';
+          em.textContent = 'مفيش مواعيد';
+          div.appendChild(em);
+        }
+        items.forEach(function(it) {
+          div.appendChild(buildItem(r.code, it));
+        });
+      });
       list.appendChild(div);
     });
   }
-
   document.getElementById('result').style.display = 'block';
+}
+
+function buildItem(code, it) {
+  const wrap = document.createElement('div');
+  wrap.className = 'item';
+
+  const info = document.createElement('div');
+  info.className = 'info';
+  info.innerHTML = '<b>' + esc(it.serial) + '</b> - ' + esc(it.product || 'بدون نوع') + '<br>' + esc(it.time);
+  wrap.appendChild(info);
+
+  const sel = document.createElement('select');
+  ['وقع', 'غير موجود', 'لا يرد'].forEach(function(s) {
+    const o = document.createElement('option');
+    o.value = s;
+    o.textContent = s;
+    if (s === it.status) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', function() {
+    showMsg('جاري الحفظ...', true);
+    jsonp({ action: 'update', user: session.user, key: session.key, code: code, date: session.date, serial: it.serial, status: sel.value }, 20000)
+      .then(function(res) {
+        if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
+        showMsg('تم تعديل الحالة ✓', true);
+        loadDashboard();
+      })
+      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); });
+  });
+  wrap.appendChild(sel);
+
+  const del = document.createElement('button');
+  del.className = 'del';
+  del.textContent = 'حذف';
+  del.addEventListener('click', function() {
+    if (!confirm('متأكد إنك عايز تحذف السيريال ' + it.serial + '؟')) return;
+    showMsg('جاري الحذف...', true);
+    jsonp({ action: 'delete', user: session.user, key: session.key, code: code, date: session.date, serial: it.serial }, 20000)
+      .then(function(res) {
+        if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
+        showMsg('تم الحذف ✓', true);
+        loadDashboard();
+      })
+      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); });
+  });
+  wrap.appendChild(del);
+
+  return wrap;
 }
 </script>
 </body>
