@@ -38,15 +38,21 @@
   .sectitle { margin-top: 16px; font-size: 14px; font-weight: bold; color: #0B3C6F; }
 
   .runner { border: 1px solid #D5DCE6; border-radius: 10px; margin-top: 10px; background: #FFFFFF; overflow: hidden; }
-  .rhead { padding: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .rhead:active { background: #F7F9FC; }
+  .rhead { padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .runner.clickable .rhead { cursor: pointer; }
+  .runner.clickable .rhead:active { background: #F7F9FC; }
+  .rinfo { flex: 1; min-width: 0; }
   .rinfo .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
   .rinfo .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
-  .rstat { text-align: left; font-size: 12px; font-weight: bold; }
+
+  .rstat { width: 120px; flex: 0 0 120px; font-size: 12px; font-weight: bold; }
+  .rstat .line { display: flex; justify-content: space-between; padding: 2px 0; }
   .rstat .tot { color: #0B3C6F; }
   .rstat .ok { color: #1e8449; }
   .rstat .notok { color: #c0392b; }
-  .arrow { font-size: 14px; color: #0B3C6F; margin-right: 4px; }
+
+  .arrow { width: 16px; flex: 0 0 16px; text-align: center; font-size: 13px; color: #0B3C6F; }
+  .runner:not(.clickable) .arrow { visibility: hidden; }
 
   .rbody { display: none; border-top: 1px solid #EEF1F5; padding: 10px 12px 12px 12px; background: #FAFBFD; }
   .runner.open .rbody { display: block; }
@@ -101,10 +107,8 @@
         </div>
       </div>
 
-      <div id="managerSection" style="display:none;">
-        <div class="sectitle">المناديب</div>
-        <div id="list"></div>
-      </div>
+      <div class="sectitle">المناديب</div>
+      <div id="list"></div>
     </div>
 
   </div>
@@ -186,6 +190,15 @@ document.getElementById('showBtn').addEventListener('click', function() {
   loadDashboard();
 });
 
+// يرجّع OK و Not OK لأي شيفت (من قايمة سيريالات أو من أرقام جاهزة)
+function countsOf(v) {
+  if (Array.isArray(v)) {
+    const ok = v.filter(function(it) { return it.status === 'وقع'; }).length;
+    return { total: v.length, ok: ok, notOk: v.length - ok };
+  }
+  return { total: v.ok + v.notOk, ok: v.ok, notOk: v.notOk };
+}
+
 function render(res) {
   const m = res.totals['صباحي'];
   const e = res.totals['مسائي'];
@@ -202,67 +215,72 @@ function render(res) {
 
   const list = document.getElementById('list');
   list.innerHTML = '';
-  const isManager = (res.role === 'مدير' && res.rows);
-  document.getElementById('managerSection').style.display = isManager ? 'block' : 'none';
+  const isManager = (res.role === 'مدير');
 
-  if (isManager) {
-    const rows = res.rows.slice().sort(function(a, b) {
-      return (b.shifts['صباحي'].length + b.shifts['مسائي'].length) - (a.shifts['صباحي'].length + a.shifts['مسائي'].length)
-        || a.name.localeCompare(b.name, 'ar');
-    });
-    rows.forEach(function(r) {
-      list.appendChild(buildRunner(r));
-    });
-  }
+  const rows = (res.rows || []).slice().sort(function(a, b) {
+    const ta = countsOf(a.shifts['صباحي']).total + countsOf(a.shifts['مسائي']).total;
+    const tb = countsOf(b.shifts['صباحي']).total + countsOf(b.shifts['مسائي']).total;
+    return tb - ta || a.name.localeCompare(b.name, 'ar');
+  });
+  rows.forEach(function(r) {
+    list.appendChild(buildRunner(r, isManager));
+  });
 
   document.getElementById('result').style.display = 'block';
 }
 
-function countOk(items) {
-  return items.filter(function(it) { return it.status === 'وقع'; }).length;
+function statLine(cls, label, value) {
+  return '<div class="line ' + cls + '"><span>' + label + '</span><span>' + value + '</span></div>';
 }
 
-function buildRunner(r) {
-  const morning = r.shifts['صباحي'];
-  const evening = r.shifts['مسائي'];
-  const total = morning.length + evening.length;
-  const ok = countOk(morning) + countOk(evening);
-  const notOk = total - ok;
+function buildRunner(r, isManager) {
+  const morning = countsOf(r.shifts['صباحي']);
+  const evening = countsOf(r.shifts['مسائي']);
+  const total = morning.total + evening.total;
+  const ok = morning.ok + evening.ok;
+  const notOk = morning.notOk + evening.notOk;
 
   const div = document.createElement('div');
-  div.className = 'runner';
+  div.className = 'runner' + (isManager ? ' clickable' : '');
 
   const head = document.createElement('div');
   head.className = 'rhead';
   head.innerHTML =
     '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div></div>' +
-    '<div class="rstat"><div class="tot">المواعيد: ' + total + '</div><div class="ok">OK: ' + ok + '</div><div class="notok">Not OK: ' + notOk + '</div></div>' +
-    '<span class="arrow">▼</span>';
-  head.addEventListener('click', function() {
-    div.classList.toggle('open');
-    head.querySelector('.arrow').textContent = div.classList.contains('open') ? '▲' : '▼';
-  });
+    '<div class="rstat">' +
+      statLine('tot', 'المواعيد', total) +
+      statLine('ok', 'OK', ok) +
+      statLine('notok', 'Not OK', notOk) +
+    '</div>' +
+    '<div class="arrow">▼</div>';
   div.appendChild(head);
 
-  const body = document.createElement('div');
-  body.className = 'rbody';
-  ['صباحي', 'مسائي'].forEach(function(shift) {
-    const items = r.shifts[shift] || [];
-    const title = document.createElement('div');
-    title.className = 'shift-title';
-    title.textContent = 'الشيفت ' + shift + ' (' + items.length + ')';
-    body.appendChild(title);
-    if (items.length === 0) {
-      const em = document.createElement('div');
-      em.className = 'empty';
-      em.textContent = 'مفيش مواعيد';
-      body.appendChild(em);
-    }
-    items.forEach(function(it) {
-      body.appendChild(buildItem(r.code, it));
+  if (isManager) {
+    head.addEventListener('click', function() {
+      div.classList.toggle('open');
+      head.querySelector('.arrow').textContent = div.classList.contains('open') ? '▲' : '▼';
     });
-  });
-  div.appendChild(body);
+
+    const body = document.createElement('div');
+    body.className = 'rbody';
+    ['صباحي', 'مسائي'].forEach(function(shift) {
+      const items = r.shifts[shift] || [];
+      const title = document.createElement('div');
+      title.className = 'shift-title';
+      title.textContent = 'الشيفت ' + shift + ' (' + items.length + ')';
+      body.appendChild(title);
+      if (items.length === 0) {
+        const em = document.createElement('div');
+        em.className = 'empty';
+        em.textContent = 'مفيش مواعيد';
+        body.appendChild(em);
+      }
+      items.forEach(function(it) {
+        body.appendChild(buildItem(r.code, it));
+      });
+    });
+    div.appendChild(body);
+  }
 
   return div;
 }
