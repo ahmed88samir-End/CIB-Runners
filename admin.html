@@ -38,24 +38,21 @@
   .sectitle { margin-top: 16px; font-size: 14px; font-weight: bold; color: #0B3C6F; }
 
   .runner { border: 1px solid #D5DCE6; border-radius: 10px; margin-top: 10px; background: #FFFFFF; overflow: hidden; }
-  .rhead { padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .rhead { padding: 12px; display: flex; align-items: center; gap: 8px; }
   .runner.clickable .rhead { cursor: pointer; }
   .runner.clickable .rhead:active { background: #F7F9FC; }
   .rinfo { flex: 1; min-width: 0; }
   .rinfo .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
   .rinfo .rcode { font-size: 12px; color: #6B7A90; margin-top: 3px; }
 
-  /* عمود الأرقام: كل الصفوف نفس العرض والارتفاع */
-  .rstat { flex: 0 0 250px; display: grid; grid-template-columns: 1fr 44px; gap: 4px; align-items: center; font-size: 12px; font-weight: bold; }
-  .rstat .lbl { height: 26px; line-height: 26px; padding: 0 8px; border-radius: 6px; text-align: right; background: #E8F1FB; color: #0B3C6F; white-space: nowrap; }
-  .rstat .val { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 13px; color: #0B3C6F; }
-
-  .rstat .sumrow { grid-column: 1 / -1; display: flex; gap: 4px; align-items: center; }
-  .rstat .sumrow .lbl { flex: 1; background: #0B3C6F; color: #FFFFFF; }
-  .rstat .sumrow .val { width: 44px; background: #0B3C6F; color: #FFFFFF; }
-  .rstat .chip { height: 26px; line-height: 26px; padding: 0 6px; border-radius: 6px; font-size: 11px; white-space: nowrap; text-align: center; }
-  .rstat .chip.ok { background: #E8F8EE; color: #1e8449; }
-  .rstat .chip.notok { background: #FDEDEC; color: #c0392b; }
+  /* جدول الأرقام: كل الصفوف بنفس الأعمدة والارتفاع */
+  .rstat { flex: 0 0 auto; display: grid; grid-template-columns: 118px 36px 52px 66px; gap: 4px; align-items: center; font-size: 12px; font-weight: bold; }
+  .rstat .lbl { height: 26px; line-height: 26px; padding: 0 6px; border-radius: 6px; text-align: right; background: #E8F1FB; color: #0B3C6F; white-space: nowrap; overflow: hidden; }
+  .rstat .val { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 13px; background: #E8F1FB; color: #0B3C6F; }
+  .rstat .ok { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 11px; background: #E8F8EE; color: #1e8449; white-space: nowrap; }
+  .rstat .notok { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 11px; background: #FDEDEC; color: #c0392b; white-space: nowrap; }
+  .rstat .sum .lbl { background: #0B3C6F; color: #FFFFFF; }
+  .rstat .sum .val { background: #0B3C6F; color: #FFFFFF; }
 
   .arrow { width: 16px; flex: 0 0 16px; text-align: center; font-size: 13px; color: #0B3C6F; }
   .runner:not(.clickable) .arrow { visibility: hidden; }
@@ -234,12 +231,21 @@ function render(res) {
   document.getElementById('result').style.display = 'block';
 }
 
+function statRow(cls, label, c) {
+  return '<div class="lbl">' + label + '</div>' +
+    '<div class="val">' + c.total + '</div>' +
+    '<div class="ok">OK: ' + c.ok + '</div>' +
+    '<div class="notok">Not OK: ' + c.notOk + '</div>';
+}
+
 function buildRunner(r, isManager) {
   const morning = countsOf(r.shifts['صباحي']);
   const evening = countsOf(r.shifts['مسائي']);
-  const total = morning.total + evening.total;
-  const ok = morning.ok + evening.ok;
-  const notOk = morning.notOk + evening.notOk;
+  const total = {
+    total: morning.total + evening.total,
+    ok: morning.ok + evening.ok,
+    notOk: morning.notOk + evening.notOk
+  };
 
   const div = document.createElement('div');
   div.className = 'runner' + (isManager ? ' clickable' : '');
@@ -249,14 +255,9 @@ function buildRunner(r, isManager) {
   head.innerHTML =
     '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div></div>' +
     '<div class="rstat">' +
-      '<div class="lbl">الشيفت الصباحي</div><div class="val">' + morning.total + '</div>' +
-      '<div class="lbl">الشيفت المسائي</div><div class="val">' + evening.total + '</div>' +
-      '<div class="sumrow">' +
-        '<div class="lbl">المجموع</div>' +
-        '<div class="val">' + total + '</div>' +
-        '<span class="chip ok">OK: ' + ok + '</span>' +
-        '<span class="chip notok">Not OK: ' + notOk + '</span>' +
-      '</div>' +
+      statRow('mor', 'الشيفت الصباحي', morning) +
+      statRow('eve', 'الشيفت المسائي', evening) +
+      '<div class="sum" style="display:contents">' + statRow('sum', 'المجموع', total).replace(/<div class="lbl">/, '<div class="lbl">') + '</div>' +
     '</div>' +
     '<div class="arrow">▼</div>';
   div.appendChild(head);
