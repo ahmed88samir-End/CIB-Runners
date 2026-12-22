@@ -38,24 +38,24 @@
   .sectitle { margin-top: 16px; font-size: 14px; font-weight: bold; color: #0B3C6F; }
 
   .runner { border: 1px solid #D5DCE6; border-radius: 10px; margin-top: 10px; background: #FFFFFF; overflow: hidden; }
-  .rhead { padding: 12px; display: flex; align-items: center; gap: 8px; }
+  .rhead { position: relative; padding: 12px 36px 12px 12px; }
   .runner.clickable .rhead { cursor: pointer; }
   .runner.clickable .rhead:active { background: #F7F9FC; }
-  .rinfo { flex: 1; min-width: 0; }
-  .rinfo .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; }
-  .rinfo .rcode { font-size: 12px; color: #6B7A90; margin-top: 3px; }
+  .rinfo { text-align: right; }
+  .rinfo .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; line-height: 1.4; word-break: break-word; }
+  .rinfo .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
 
-  /* جدول الأرقام: كل الصفوف بنفس الأعمدة والارتفاع */
-  .rstat { flex: 0 0 auto; display: grid; grid-template-columns: 118px 36px 52px 66px; gap: 4px; align-items: center; font-size: 12px; font-weight: bold; }
-  .rstat .lbl { height: 26px; line-height: 26px; padding: 0 6px; border-radius: 6px; text-align: right; background: #E8F1FB; color: #0B3C6F; white-space: nowrap; overflow: hidden; }
+  /* جدول الأرقام بعرض الكارت كله */
+  .rstat { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1.4fr) 44px 62px 76px; gap: 5px; align-items: center; font-size: 12px; font-weight: bold; }
+  .rstat .lbl { height: 26px; line-height: 26px; padding: 0 8px; border-radius: 6px; text-align: right; background: #E8F1FB; color: #0B3C6F; white-space: nowrap; overflow: hidden; }
   .rstat .val { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 13px; background: #E8F1FB; color: #0B3C6F; }
   .rstat .ok { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 11px; background: #E8F8EE; color: #1e8449; white-space: nowrap; }
   .rstat .notok { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 11px; background: #FDEDEC; color: #c0392b; white-space: nowrap; }
   .rstat .sum .lbl { background: #0B3C6F; color: #FFFFFF; }
   .rstat .sum .val { background: #0B3C6F; color: #FFFFFF; }
 
-  .arrow { width: 16px; flex: 0 0 16px; text-align: center; font-size: 13px; color: #0B3C6F; }
-  .runner:not(.clickable) .arrow { visibility: hidden; }
+  .arrow { position: absolute; left: 12px; top: 14px; font-size: 13px; color: #0B3C6F; }
+  .runner:not(.clickable) .arrow { display: none; }
 
   .rbody { display: none; border-top: 1px solid #EEF1F5; padding: 10px 12px 12px 12px; background: #FAFBFD; }
   .runner.open .rbody { display: block; }
@@ -253,13 +253,13 @@ function buildRunner(r, isManager) {
   const head = document.createElement('div');
   head.className = 'rhead';
   head.innerHTML =
+    '<div class="arrow">▼</div>' +
     '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div></div>' +
     '<div class="rstat">' +
       statRow('mor', 'الشيفت الصباحي', morning) +
       statRow('eve', 'الشيفت المسائي', evening) +
-      '<div class="sum" style="display:contents">' + statRow('sum', 'المجموع', total).replace(/<div class="lbl">/, '<div class="lbl">') + '</div>' +
-    '</div>' +
-    '<div class="arrow">▼</div>';
+      '<div class="sum" style="display:contents">' + statRow('sum', 'المجموع', total) + '</div>' +
+    '</div>';
   div.appendChild(head);
 
   if (isManager) {
