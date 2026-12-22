@@ -26,6 +26,13 @@
   .overall .n { font-size: 22px; font-weight: bold; color: #0B3C6F; }
   .overall .l { font-size: 13px; color: #0B3C6F; font-weight: bold; margin-top: 2px; }
 
+  .pgrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .pbox { border: 1px solid #D5DCE6; border-radius: 10px; padding: 10px 4px; background: #FFFFFF; text-align: center; }
+  .pbox .n { font-size: 20px; font-weight: bold; color: #0B3C6F; }
+  .pbox .l { font-size: 12px; color: #0B3C6F; font-weight: bold; margin-top: 3px; }
+  .pbox.green .n { color: #1e8449; }
+  .pbox.red .n { color: #c0392b; }
+
   .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .tcard { border: 1px solid #D5DCE6; border-radius: 10px; padding: 10px; background: #FFFFFF; }
   .tcard .ttl { font-size: 13px; font-weight: bold; color: #0B3C6F; margin-bottom: 6px; }
@@ -38,14 +45,15 @@
   .sectitle { margin-top: 16px; font-size: 14px; font-weight: bold; color: #0B3C6F; }
 
   .runner { border: 1px solid #D5DCE6; border-radius: 10px; margin-top: 10px; background: #FFFFFF; overflow: hidden; }
+  .runner.none { border-color: #E8B4AE; background: #FDF8F7; }
   .rhead { position: relative; padding: 12px 36px 12px 12px; }
   .runner.clickable .rhead { cursor: pointer; }
   .runner.clickable .rhead:active { background: #F7F9FC; }
   .rinfo { text-align: right; }
   .rinfo .rname { font-weight: bold; font-size: 15px; color: #0B3C6F; line-height: 1.4; word-break: break-word; }
   .rinfo .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
+  .nonetag { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 10px; background: #c0392b; color: #fff; font-size: 11px; font-weight: bold; }
 
-  /* جدول الأرقام بعرض الكارت كله */
   .rstat { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1.4fr) 44px 62px 76px; gap: 5px; align-items: center; font-size: 12px; font-weight: bold; }
   .rstat .lbl { height: 26px; line-height: 26px; padding: 0 8px; border-radius: 6px; text-align: right; background: #E8F1FB; color: #0B3C6F; white-space: nowrap; overflow: hidden; }
   .rstat .val { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 13px; background: #E8F1FB; color: #0B3C6F; }
@@ -89,6 +97,12 @@
       <div class="overall">
         <div class="n" id="allTotal">0</div>
         <div class="l">إجمالي المواعيد في اليوم</div>
+      </div>
+
+      <div class="pgrid">
+        <div class="pbox"><div class="n" id="pAll">0</div><div class="l">عدد المناديب</div></div>
+        <div class="pbox green"><div class="n" id="pActive">0</div><div class="l">سجّلوا مواعيد</div></div>
+        <div class="pbox red"><div class="n" id="pNone">0</div><div class="l">لم يسجلوا بعد</div></div>
       </div>
 
       <div class="sgrid">
@@ -215,16 +229,24 @@ function render(res) {
   document.getElementById('eOk').textContent = 'OK: ' + e.ok;
   document.getElementById('eNotOk').textContent = 'Not OK: ' + e.notOk;
 
+  const rows = res.rows || [];
+  const activeCount = rows.filter(function(r) {
+    return countsOf(r.shifts['صباحي']).total + countsOf(r.shifts['مسائي']).total > 0;
+  }).length;
+  document.getElementById('pAll').textContent = rows.length;
+  document.getElementById('pActive').textContent = activeCount;
+  document.getElementById('pNone').textContent = rows.length - activeCount;
+
   const list = document.getElementById('list');
   list.innerHTML = '';
   const isManager = (res.role === 'مدير');
 
-  const rows = (res.rows || []).slice().sort(function(a, b) {
+  const sorted = rows.slice().sort(function(a, b) {
     const ta = countsOf(a.shifts['صباحي']).total + countsOf(a.shifts['مسائي']).total;
     const tb = countsOf(b.shifts['صباحي']).total + countsOf(b.shifts['مسائي']).total;
     return tb - ta || a.name.localeCompare(b.name, 'ar');
   });
-  rows.forEach(function(r) {
+  sorted.forEach(function(r) {
     list.appendChild(buildRunner(r, isManager));
   });
 
@@ -248,13 +270,14 @@ function buildRunner(r, isManager) {
   };
 
   const div = document.createElement('div');
-  div.className = 'runner' + (isManager ? ' clickable' : '');
+  div.className = 'runner' + (isManager ? ' clickable' : '') + (total.total === 0 ? ' none' : '');
 
   const head = document.createElement('div');
   head.className = 'rhead';
   head.innerHTML =
     '<div class="arrow">▼</div>' +
-    '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div></div>' +
+    '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div>' +
+    (total.total === 0 ? '<span class="nonetag">لم يسجل بعد</span>' : '') + '</div>' +
     '<div class="rstat">' +
       statRow('mor', 'الشيفت الصباحي', morning) +
       statRow('eve', 'الشيفت المسائي', evening) +
