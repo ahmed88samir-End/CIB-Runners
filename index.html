@@ -39,6 +39,8 @@
   .checks input { width: 20px; height: 20px; margin: 0; padding: 0; }
 
   .linkbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 13px; cursor: pointer; }
+  .reviewbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #FFFFFF; border: 1px solid #003366; border-radius: 8px; color: #003366; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .smallrow { display: flex; gap: 8px; align-items: center; justify-content: flex-start; margin-top: 4px; }
 
   .info { margin-top: 10px; padding: 10px 12px; background: #F3F6FA; border-right: 4px solid #f48220; border-radius: 8px; color: #0B2545; font-size: 14px; }
   .info b { color: #003366; font-size: 16px; }
@@ -56,7 +58,6 @@
   button.submit { width: 100%; min-height: 54px; padding: 14px; background: #003366; color: #fff; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
   button.submit:disabled { background: #8A9BB0; }
   button.ghost { width: 100%; min-height: 54px; padding: 14px; margin-top: 14px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
-  button.review { width: 100%; min-height: 50px; margin-top: 16px; padding: 12px; background: #FFFFFF; color: #003366; border: 2px solid #003366; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
 
   .toast { position: fixed; top: 12px; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; padding: 12px 14px; border-radius: 10px; font-weight: bold; font-size: 15px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.15); z-index: 20; display: none; }
   .toast.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #1e8449; }
@@ -146,6 +147,9 @@
 
         <label class="title">اسم المندوب</label>
         <input id="runnerName" readonly>
+        <div class="smallrow">
+          <button type="button" class="reviewbtn" id="reviewBtn">مراجعة المواعيد</button>
+        </div>
         <div class="info" id="runnerInfo"></div>
       </section>
 
@@ -204,8 +208,6 @@
         <div class="sec-title">ملاحظات</div>
         <textarea id="notes" rows="2"></textarea>
       </section>
-
-      <button type="button" class="review" id="reviewBtn">مراجعة المواعيد</button>
     </div>
 
     <!-- مراجعة المواعيد (تعديل وحذف) -->
@@ -714,7 +716,6 @@ async function sendAppointment() {
   btn.disabled = true;
   showMsg('جاري الحفظ...', true);
 
-  // لو الموقع مش متاح نكمل من غيره
   const loc = await getLocation();
   data.lat = loc ? loc.lat : '';
   data.lng = loc ? loc.lng : '';
