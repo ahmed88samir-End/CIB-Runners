@@ -5,95 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
   * { box-sizing: border-box; }
-  body { font-family: Arial, Tahoma, sans-serif; background: #F2F4F8; margin: 0; padding: 0 0 90px 0; color: #0B2545; }
+  body { font-family: Arial, Tahoma, sans-serif; background: #EEF2F7; margin: 0; padding: 0 0 96px 0; }
   .wrap { max-width: 480px; margin: 0 auto; padding: 12px; }
 
-  .header { background: #0B3C6F; border-radius: 12px 12px 0 0; padding: 16px; text-align: center; border-bottom: 3px solid #f48220; }
-  .header h1 { margin: 0; color: #FFFFFF; font-size: 18px; font-weight: bold; }
+  .header { background: linear-gradient(135deg, #1F78D1, #0B4A8B 60%, #042A52); border-radius: 14px 14px 0 0; border-bottom: 4px solid #f48220; padding: 22px 16px; text-align: center; }
+  .header h1 { margin: 0; color: #FFFFFF; font-size: 22px; font-weight: bold; }
 
-  .card { background: #FFFFFF; padding: 16px; border-radius: 0 0 12px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .card { background: #FFFFFF; padding: 18px; border-radius: 0 0 14px 14px; box-shadow: 0 4px 14px rgba(0,51,102,.08); }
 
-  h2 { color: #0B3C6F; margin: 0 0 6px 0; font-size: 18px; }
-
-  .sec { padding: 12px 0; border-bottom: 1px solid #EEF1F5; }
+  .sec { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #E3E8F0; }
   .sec:last-of-type { border-bottom: none; }
-  .sec-title { color: #6B7A90; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+  .sec-title { margin: 0 0 10px 0; color: #003366; font-size: 16px; font-weight: bold; border-right: 4px solid #f48220; padding-right: 8px; }
 
-  label.title { display: block; margin-top: 10px; color: #0B3C6F; font-weight: bold; font-size: 14px; }
-  input, select, textarea { width: 100%; padding: 11px; margin-top: 5px; font-size: 16px; border: 1px solid #D5DCE6; border-radius: 8px; background: #FFFFFF; font-family: inherit; }
-  input[readonly] { background: #F7F9FC; color: #0B3C6F; font-weight: bold; }
+  h2 { color: #003366; margin: 0 0 14px 0; font-size: 20px; }
+
+  label.title { display: block; margin-top: 12px; color: #003366; font-weight: bold; font-size: 15px; }
+  input, select, textarea { width: 100%; padding: 12px; margin-top: 6px; font-size: 16px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FFFFFF; font-family: inherit; }
+  input[readonly] { background: #F3F6FA; color: #003366; font-weight: bold; }
 
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
 
-  .opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 5px; }
-  .opt { flex: 1; min-width: 90px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #D5DCE6; border-radius: 8px; padding: 8px; cursor: pointer; background: #FFFFFF; font-size: 15px; margin: 0; }
-  .opt input { width: 18px; height: 18px; margin: 0; padding: 0; }
+  .opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .opt { flex: 1; min-width: 90px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #C9D3E0; border-radius: 8px; padding: 10px 8px; cursor: pointer; background: #FFFFFF; color: #0B2545; font-size: 15px; font-weight: normal; margin: 0; }
+  .opt input { width: 20px; height: 20px; margin: 0; padding: 0; }
 
-  .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 5px; }
-  .status-grid .opt { flex: none; min-height: 46px; margin: 0; }
+  .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .status-grid .opt { flex: none; min-height: 50px; margin: 0; }
   .status-grid .opt-full { grid-column: 1 / -1; }
 
-  .checks { margin-top: 5px; border: 1px solid #D5DCE6; border-radius: 8px; padding: 4px 12px; background: #FFFFFF; }
-  .checks label { display: flex; align-items: center; gap: 10px; min-height: 42px; margin: 0; font-weight: normal; font-size: 15px; cursor: pointer; }
-  .checks input { width: 18px; height: 18px; margin: 0; padding: 0; }
+  .checks { margin-top: 6px; padding: 6px 12px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FAFBFD; }
+  .checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
+  .checks input { width: 20px; height: 20px; margin: 0; padding: 0; }
 
-  .forget { margin-top: 6px; background: none; border: none; color: #0B3C6F; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 4px 0; }
+  .linkbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 13px; cursor: pointer; }
 
-  .info { margin-top: 8px; padding: 10px 12px; background: #F7F9FC; border-radius: 8px; font-size: 14px; }
-  .info b { color: #0B3C6F; }
-  .info .split { margin-top: 4px; color: #0B3C6F; font-weight: bold; }
+  .info { margin-top: 10px; padding: 10px 12px; background: #F3F6FA; border-right: 4px solid #f48220; border-radius: 8px; color: #0B2545; font-size: 14px; }
+  .info b { color: #003366; font-size: 16px; }
+  .info .split { margin-top: 6px; color: #003366; font-weight: bold; }
 
-  .warn { margin-top: 5px; color: #c0392b; font-size: 13px; font-weight: bold; }
+  .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; }
 
   input.invalid { border: 2px solid #c0392b; background: #FDEDEC; }
   .opts.invalid .opt, .status-grid.invalid .opt { border: 2px solid #c0392b; background: #FDEDEC; }
   .checks.invalid { border: 2px solid #c0392b; background: #FDEDEC; }
 
-  .bottombar { position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E3E8F0; padding: 10px 12px; z-index: 5; }
+  .bottombar { position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF; box-shadow: 0 -4px 14px rgba(0,51,102,.1); padding: 10px 12px; z-index: 5; }
   .bottombar-inner { max-width: 480px; margin: 0 auto; }
 
-  button.submit { width: 100%; min-height: 50px; padding: 12px; background: #0B3C6F; color: #fff; border: none; border-radius: 10px; font-size: 17px; font-weight: bold; cursor: pointer; }
+  button.submit { width: 100%; min-height: 54px; padding: 14px; background: #003366; color: #fff; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
   button.submit:disabled { background: #8A9BB0; }
-  button.ghost { width: 100%; min-height: 50px; padding: 12px; margin-top: 12px; background: #FFFFFF; color: #0B3C6F; border: 1px solid #0B3C6F; border-radius: 10px; font-size: 17px; font-weight: bold; cursor: pointer; }
-  button.small { width: 100%; min-height: 44px; padding: 10px; margin-top: 8px; background: #FFFFFF; color: #0B3C6F; border: 1px solid #0B3C6F; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  button.ghost { width: 100%; min-height: 54px; padding: 14px; margin-top: 14px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+  button.review { width: 100%; min-height: 50px; margin-top: 16px; padding: 12px; background: #FFFFFF; color: #003366; border: 2px solid #003366; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
 
-  .toast { position: fixed; top: 10px; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; padding: 11px 14px; border-radius: 10px; font-weight: bold; font-size: 14px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.12); z-index: 20; display: none; }
-  .toast.ok { background: #E8F8EE; color: #1e8449; }
-  .toast.err { background: #FDEDEC; color: #c0392b; }
+  .toast { position: fixed; top: 12px; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; padding: 12px 14px; border-radius: 10px; font-weight: bold; font-size: 15px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.15); z-index: 20; display: none; }
+  .toast.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #1e8449; }
+  .toast.err { background: #FDEDEC; color: #c0392b; border: 1px solid #c0392b; }
 
-  #doneView { padding-top: 6px; }
-  .done-ok { text-align: center; color: #1e8449; font-weight: bold; font-size: 18px; margin-bottom: 10px; }
-  .done-count { text-align: center; font-size: 15px; line-height: 1.8; font-weight: bold; color: #0B3C6F; }
-  .chips { display: flex; gap: 10px; margin-top: 14px; }
-  .chip { flex: 1; text-align: center; padding: 14px 8px; border-radius: 10px; font-weight: bold; font-size: 16px; }
-  .chip.ok { background: #E8F8EE; color: #1e8449; }
-  .chip.notok { background: #FDEDEC; color: #c0392b; }
-  #doneView button.submit { margin-top: 20px; }
-  #doneView button.ghost { margin-top: 12px; }
+  #doneView { padding-top: 4px; }
+  .done-ok { text-align: center; color: #1e8449; font-weight: bold; font-size: 22px; margin-bottom: 14px; }
+  .done-count { margin-top: 6px; margin-bottom: 4px; text-align: center; font-size: 17px; line-height: 1.8; font-weight: bold; color: #003366; }
+  .chips { display: flex; gap: 12px; margin-top: 18px; }
+  .chip { flex: 1; text-align: center; padding: 18px 8px; border-radius: 12px; font-weight: bold; font-size: 18px; }
+  .chip.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #1e8449; }
+  .chip.notok { background: #FDEDEC; color: #c0392b; border: 1px solid #c0392b; }
+  #doneView button.submit { margin-top: 24px; }
 
-  .overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-  .review-card { background: #FFFFFF; border-radius: 12px; padding: 16px; width: 100%; max-width: 420px; }
-  .review-card h3 { margin: 0 0 8px 0; color: #0B3C6F; font-size: 17px; text-align: center; }
-  .review-line { padding: 8px 0; border-bottom: 1px solid #EEF1F5; font-size: 14px; }
-  .review-line b { color: #0B3C6F; }
+  .overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .review-card { background: #FFFFFF; border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
+  .review-card h3 { margin: 0 0 10px 0; color: #003366; font-size: 18px; text-align: center; }
+  .review-line { padding: 8px 0; border-bottom: 1px dashed #C9D3E0; color: #0B2545; font-size: 15px; }
+  .review-line b { color: #003366; }
   .review-btns { display: flex; gap: 10px; margin-top: 14px; }
-  .review-btns button { flex: 1; min-height: 48px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
-  .btn-edit { background: #FFFFFF; color: #0B3C6F; border: 1px solid #0B3C6F; }
-  .btn-confirm { background: #0B3C6F; color: #FFFFFF; border: none; }
+  .review-btns button { flex: 1; min-height: 50px; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .btn-edit { background: #FFFFFF; color: #003366; border: 1px solid #003366; }
+  .btn-confirm { background: #003366; color: #FFFFFF; border: none; }
 
-  .lhead { background: #F7F9FC; border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: center; }
-  .lhead .ldate { font-size: 17px; font-weight: bold; color: #0B3C6F; }
-  .lhead .lname { margin-top: 4px; font-size: 15px; font-weight: bold; }
+  .lhead { background: #F3F6FA; border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: center; }
+  .lhead .ldate { font-size: 18px; font-weight: bold; color: #003366; }
+  .lhead .lname { margin-top: 4px; font-size: 15px; color: #0B2545; font-weight: bold; }
   .lhead .lcode { font-size: 13px; color: #6B7A90; }
-  .item { border: 1px solid #EEF1F5; border-radius: 10px; padding: 12px; margin-top: 8px; }
-  .item .s { font-weight: bold; font-size: 15px; color: #0B3C6F; }
-  .item .p { font-size: 14px; margin-top: 3px; }
-  .item .t { font-size: 13px; color: #6B7A90; margin-top: 3px; }
-  .st { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-top: 6px; }
-  .st.ok { background: #E8F8EE; color: #1e8449; }
-  .st.notok { background: #FDEDEC; color: #c0392b; }
-  .empty { text-align: center; color: #6B7A90; margin-top: 14px; font-size: 14px; }
+  .item { border: 1px solid #C9D3E0; border-radius: 10px; padding: 12px; margin-top: 10px; background: #FAFBFD; }
+  .item .s { font-weight: bold; color: #003366; font-size: 15px; }
+  .item .p { color: #0B2545; font-size: 14px; margin-top: 4px; }
+  .item .t { color: #6B7A90; font-size: 13px; margin-top: 4px; }
+  .item .edits { display: flex; gap: 8px; margin-top: 8px; }
+  .item .edits select { font-size: 14px; padding: 8px; margin-top: 0; }
+  .item .del { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #c0392b; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .empty { text-align: center; color: #6B7A90; margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -105,14 +104,25 @@
   </div>
   <div class="card">
 
-    <div id="formView">
+    <!-- تسجيل الدخول -->
+    <div id="loginView">
+      <h2>تسجيل الدخول</h2>
+      <label class="title">كود المندوب</label>
+      <input id="loginCode" inputmode="numeric">
+      <label class="title">كلمة السر</label>
+      <input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password">
+      <button type="button" class="submit" id="loginBtn" style="width:100%;min-height:54px;margin-top:20px;padding:14px;background:#003366;color:#fff;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer;">دخول</button>
+    </div>
+
+    <!-- الفورم -->
+    <div id="formView" style="display:none;">
       <h2>تسجيل الميعاد</h2>
 
       <section class="sec">
-        <div class="sec-title">الميعاد</div>
+        <div class="sec-title">بيانات الميعاد</div>
         <div class="row">
           <div>
-            <label class="title">التاريخ *</label>
+            <label class="title">تاريخ الميعاد *</label>
             <input type="date" id="date" data-group>
           </div>
           <div>
@@ -129,15 +139,14 @@
       </section>
 
       <section class="sec">
-        <div class="sec-title">المندوب</div>
-        <label class="title">كود المندوب *</label>
-        <input id="runnerCode" inputmode="numeric">
-        <button type="button" class="forget" id="forgetBtn">غيّر الكود</button>
+        <div class="sec-title">بيانات المندوب</div>
+        <label class="title">كود المندوب</label>
+        <input id="runnerCode" readonly>
+        <button type="button" class="linkbtn" id="logoutBtn">تسجيل خروج</button>
 
-        <label class="title">الاسم</label>
+        <label class="title">اسم المندوب</label>
         <input id="runnerName" readonly>
         <div class="info" id="runnerInfo"></div>
-        <button type="button" class="small" id="myBtn">مراجعة مواعيد اليوم</button>
       </section>
 
       <section class="sec">
@@ -150,7 +159,7 @@
           <label class="opt"><input type="radio" name="department" value="اخرى">اخرى</label>
         </div>
 
-        <label class="title">السيريال *</label>
+        <label class="title">سيريال الميعاد *</label>
         <input id="serial" inputmode="numeric" data-group>
         <div class="warn" id="serialWarn"></div>
 
@@ -166,7 +175,7 @@
           <label><input type="checkbox" name="product" value="مستندات أخرى">مستندات أخرى</label>
         </div>
 
-        <label class="title">الحالة *</label>
+        <label class="title">حالة الميعاد *</label>
         <div class="status-grid" id="statusGrid" data-group>
           <label class="opt opt-full"><input type="radio" name="status" value="وقع">وقع</label>
           <label class="opt"><input type="radio" name="status" value="غير موجود">غير موجود</label>
@@ -196,13 +205,10 @@
         <textarea id="notes" rows="2"></textarea>
       </section>
 
-      <div class="bottombar">
-        <div class="bottombar-inner">
-          <button id="btn" class="submit">تسجيل الميعاد</button>
-        </div>
-      </div>
+      <button type="button" class="review" id="reviewBtn">مراجعة المواعيد</button>
     </div>
 
+    <!-- مراجعة المواعيد (تعديل وحذف) -->
     <div id="listView" style="display:none;">
       <div class="lhead">
         <div class="ldate" id="listDate"></div>
@@ -217,27 +223,34 @@
       <button type="button" class="ghost" id="backBtn">رجوع</button>
     </div>
 
+    <!-- شاشة النجاح -->
     <div id="doneView" style="display:none;">
-      <div class="done-ok">تم تسجيل الميعاد ✓</div>
-      <div class="done-count">عدد المواعيد في يوم <span id="doneDate2"></span>: <span id="doneCount"></span></div>
+      <div class="done-ok">تم تسجيل الميعاد بنجاح ✓</div>
+      <div class="done-count">عدد المواعيد التي تم إدخالها في يوم <span id="doneDate2"></span> هو : <span id="doneCount"></span></div>
       <div class="chips">
         <div class="chip ok">OK = <span id="doneOk"></span></div>
         <div class="chip notok">Not OK = <span id="doneNotOk"></span></div>
       </div>
-      <button type="button" class="submit" id="newBtn">ميعاد جديد</button>
+      <button type="button" class="submit" id="newBtn">سجل ميعاد جديد</button>
       <button type="button" class="ghost" id="exitBtn">خروج</button>
     </div>
 
   </div>
 </div>
 
+<div class="bottombar" id="bottombar" style="display:none;">
+  <div class="bottombar-inner">
+    <button id="btn" class="submit">تسجيل الميعاد</button>
+  </div>
+</div>
+
 <div class="overlay" id="reviewOverlay" style="display:none;">
   <div class="review-card">
-    <h3>مراجعة البيانات</h3>
+    <h3>راجع البيانات قبل الإرسال</h3>
     <div id="reviewBody"></div>
     <div class="review-btns">
       <button type="button" class="btn-edit" id="editBtn">تعديل</button>
-      <button type="button" class="btn-confirm" id="confirmBtn">تأكيد</button>
+      <button type="button" class="btn-confirm" id="confirmBtn">تأكيد الإرسال</button>
     </div>
   </div>
 </div>
@@ -250,7 +263,11 @@ const REASONS = {
   'غير موجود': ['منطقة لا تزار', 'رفض التوقيع', 'العميل غير متاح اليوم بعلم السيلز', 'طلب التأجيل بعلم السيلز']
 };
 
-const STORAGE_KEY = 'cib_runner_code';
+const SESSION_KEY = 'cib_runner_session';
+const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة أخري - قمت بإدخال نفس السيريال من قبل';
+const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
+
+let session = null;
 
 function jsonp(params, timeoutMs) {
   return new Promise(function(resolve, reject) {
@@ -270,6 +287,11 @@ function jsonp(params, timeoutMs) {
     s.src = API_URL + '?' + qs + '&callback=' + cbName;
     document.body.appendChild(s);
   });
+}
+
+function runnerCall(action, extra, timeoutMs) {
+  const params = Object.assign({ action: action, code: session.code, pin: session.pin }, extra || {});
+  return jsonp(params, timeoutMs);
 }
 
 function setNow() {
@@ -305,6 +327,67 @@ function showMsg(text, ok) {
   clearTimeout(toastTimer);
   if (text) toastTimer = setTimeout(function() { t.style.display = 'none'; }, 4000);
 }
+
+function showScreen(name) {
+  document.getElementById('loginView').style.display = (name === 'login') ? 'block' : 'none';
+  document.getElementById('formView').style.display = (name === 'form') ? 'block' : 'none';
+  document.getElementById('listView').style.display = (name === 'list') ? 'block' : 'none';
+  document.getElementById('doneView').style.display = (name === 'done') ? 'block' : 'none';
+  document.getElementById('bottombar').style.display = (name === 'form') ? 'block' : 'none';
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('loginBtn').addEventListener('click', function() {
+  const code = document.getElementById('loginCode').value.trim();
+  const pin = document.getElementById('loginPin').value.trim();
+  if (!code || !pin) { showMsg('اكتب كود المندوب وكلمة السر', false); return; }
+  showMsg('جاري الدخول...', true);
+  jsonp({ action: 'login', code: code, pin: pin }, 15000)
+    .then(function(res) {
+      if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
+      session = { code: code, pin: pin, name: res.name };
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+      showMsg('', true);
+      openForm();
+    })
+    .catch(function() {
+      showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+    });
+});
+
+function openForm() {
+  document.getElementById('runnerCode').value = session.code;
+  document.getElementById('runnerName').value = session.name;
+  showScreen('form');
+  refreshCount();
+}
+
+function logout() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  session = null;
+  document.getElementById('loginCode').value = '';
+  document.getElementById('loginPin').value = '';
+  showScreen('login');
+}
+
+document.getElementById('logoutBtn').addEventListener('click', logout);
+
+(function autoLogin() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+  if (!saved || !saved.code || !saved.pin) { showScreen('login'); return; }
+  jsonp({ action: 'login', code: saved.code, pin: saved.pin }, 15000)
+    .then(function(res) {
+      if (!res.ok) { logout(); showMsg(res.error || 'سجّل دخول تاني', false); return; }
+      session = { code: saved.code, pin: saved.pin, name: res.name };
+      openForm();
+    })
+    .catch(function() {
+      showScreen('login');
+      document.getElementById('loginCode').value = saved.code;
+      showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+    });
+})();
 
 function updateStatusSections() {
   const status = getRadio('status');
@@ -345,33 +428,33 @@ document.addEventListener('change', function(e) {
 });
 
 function refreshCount() {
-  const code = v('runnerCode');
-  const name = v('runnerName');
+  if (!session) return;
   const date = v('date');
   const box = document.getElementById('runnerInfo');
-  if (!code || !name || !date) { box.innerHTML = ''; return; }
-  const token = code + '|' + date;
+  if (!date) { box.innerHTML = ''; return; }
+  const token = session.code + '|' + date;
   box.dataset.token = token;
-  jsonp({ action: 'count', code: code, date: date }, 15000)
+  runnerCall('count', { date: date }, 15000)
     .then(function(res) {
       if (box.dataset.token !== token) return;
       box.innerHTML =
-        'مواعيد يوم ' + fmtDate(date) + ': <b>' + res.total + '</b>' +
+        'عدد المواعيد التي تم إدخالها في يوم ' + fmtDate(date) + ' هو : <b>' + res.total + '</b>' +
         '<div class="split">OK = ' + res.ok + ' &nbsp;,&nbsp; Not OK = ' + res.notOk + '</div>';
     })
     .catch(function() {});
 }
 
 function checkSerial() {
+  if (!session) return;
   const val = v('serial');
   const date = v('date');
-  const shift = getRadio('shift');
   const warn = document.getElementById('serialWarn');
-  if (!val || !date || !shift) { warn.textContent = ''; return; }
-  jsonp({ action: 'checkserial', serial: val, date: date, shift: shift }, 15000)
+  if (!val || !date) { warn.textContent = ''; return; }
+  runnerCall('checkserial', { serial: val, date: date }, 15000)
     .then(function(res) {
-      if (v('serial') !== val || v('date') !== date || getRadio('shift') !== shift) return;
-      warn.textContent = res.exists ? 'السيريال ده اتسجل قبل كده في نفس اليوم ونفس الشيفت' : '';
+      if (v('serial') !== val || v('date') !== date) return;
+      if (!res.exists) warn.textContent = '';
+      else warn.textContent = res.sameRunner ? MSG_SAME_RUNNER : MSG_OTHER_RUNNER;
     })
     .catch(function() {});
 }
@@ -389,132 +472,13 @@ document.getElementById('date').addEventListener('change', function() {
   checkSerial();
 });
 
-document.getElementById('shiftGroup').addEventListener('change', checkSerial);
-
-let lookupTimer = null;
-document.getElementById('runnerCode').addEventListener('input', function() {
-  this.value = this.value.replace(/[^0-9]/g, '');
-  lookupRunner();
-});
-
-function rememberRunner(code) {
-  try { localStorage.setItem(STORAGE_KEY, code); } catch (e) {}
-}
-
-function forgetRunner() {
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-  document.getElementById('runnerCode').value = '';
-  document.getElementById('runnerName').value = '';
-  document.getElementById('runnerInfo').innerHTML = '';
-}
-
-document.getElementById('forgetBtn').addEventListener('click', function() {
-  forgetRunner();
-  showMsg('', true);
-});
-
-function lookupRunner() {
-  const code = v('runnerCode');
-  const nameBox = document.getElementById('runnerName');
-  clearTimeout(lookupTimer);
-  if (!code) {
-    nameBox.value = '';
-    document.getElementById('runnerInfo').innerHTML = '';
-    return;
-  }
-  lookupTimer = setTimeout(function() {
-    jsonp({ action: 'runner', code: code }, 15000)
-      .then(function(res) {
-        if (v('runnerCode') !== code) return;
-        if (res.name) {
-          nameBox.value = res.name;
-          rememberRunner(code);
-          showMsg('', true);
-          refreshCount();
-        } else {
-          nameBox.value = '';
-          document.getElementById('runnerInfo').innerHTML = '';
-          showMsg('الكود ده مش موجود، كلّم المسؤول', false);
-        }
-      })
-      .catch(function() {
-        nameBox.value = '';
-        showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
-      });
-  }, 300);
-}
-
-(function loadSavedRunner() {
-  let saved = '';
-  try { saved = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) {}
-  if (saved) {
-    document.getElementById('runnerCode').value = saved;
-    lookupRunner();
-  }
-})();
-
-document.getElementById('myBtn').addEventListener('click', function() {
-  const code = v('runnerCode');
-  const name = v('runnerName');
-  const date = v('date');
-  if (!code || !name || !date) {
-    showMsg('اختار التاريخ واكتب كود المندوب الأول', false);
-    return;
-  }
-  jsonp({ action: 'list', code: code, date: date }, 15000)
-    .then(function(res) {
-      renderList(res.items || [], code, name, date);
-    })
-    .catch(function() {
-      showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
-    });
-});
-
-function renderList(items, code, name, date) {
-  document.getElementById('listDate').textContent = fmtDate(date);
-  document.getElementById('listName').textContent = name;
-  document.getElementById('listCode').textContent = 'الكود: ' + code;
-
-  let ok = 0;
-  const box = document.getElementById('listItems');
-  box.innerHTML = '';
-  items.forEach(function(it) {
-    const isOk = it.status === 'وقع';
-    if (isOk) ok++;
-    const div = document.createElement('div');
-    div.className = 'item';
-    div.innerHTML =
-      '<div class="s">' + it.serial + ' - ' + it.shift + '</div>' +
-      '<div class="p">' + (it.product || 'بدون نوع منتج') + '</div>' +
-      '<div class="t">' + it.time + ' - ' + it.dept + '</div>' +
-      '<span class="st ' + (isOk ? 'ok' : 'notok') + '">' + it.status + '</span>';
-    box.appendChild(div);
-  });
-  if (items.length === 0) {
-    box.innerHTML = '<div class="empty">مفيش مواعيد في اليوم ده</div>';
-  }
-  document.getElementById('listOk').textContent = 'OK = ' + ok;
-  document.getElementById('listNotOk').textContent = 'Not OK = ' + (items.length - ok);
-
-  document.getElementById('formView').style.display = 'none';
-  document.getElementById('doneView').style.display = 'none';
-  document.getElementById('listView').style.display = 'block';
-  window.scrollTo(0, 0);
-}
-
-document.getElementById('backBtn').addEventListener('click', function() {
-  document.getElementById('listView').style.display = 'none';
-  document.getElementById('formView').style.display = 'block';
-  window.scrollTo(0, 0);
-});
-
 function getLocation() {
   return new Promise(function(resolve) {
     if (!navigator.geolocation) return resolve(null);
     navigator.geolocation.getCurrentPosition(
       function(p) { resolve({ lat: p.coords.latitude, lng: p.coords.longitude }); },
       function() { resolve(null); },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
     );
   });
 }
@@ -528,22 +492,21 @@ function validateForm() {
   const firstBad = { el: null };
   let message = '';
 
-  if (!v('date')) { markBad(document.getElementById('date'), firstBad); message = message || 'من فضلك اختار التاريخ'; }
+  if (!v('date')) { markBad(document.getElementById('date'), firstBad); message = message || 'من فضلك اختار تاريخ الميعاد'; }
   if (!getRadio('shift')) { markBad(document.getElementById('shiftGroup'), firstBad); message = message || 'من فضلك اختار الشيفت'; }
-  if (!v('runnerCode') || !v('runnerName')) { markBad(document.getElementById('runnerCode'), firstBad); message = message || 'كود المندوب مش صحيح أو غير موجود'; }
   if (!getRadio('department')) { markBad(document.getElementById('deptGroup'), firstBad); message = message || 'من فضلك اختار الإدارة'; }
-  if (!v('serial')) { markBad(document.getElementById('serial'), firstBad); message = message || 'من فضلك اكتب السيريال'; }
+  if (!v('serial')) { markBad(document.getElementById('serial'), firstBad); message = message || 'من فضلك اكتب سيريال الميعاد'; }
 
   const status = getRadio('status');
   if (!status) {
     markBad(document.getElementById('statusGrid'), firstBad);
-    message = message || 'من فضلك اختار الحالة';
+    message = message || 'من فضلك اختار حالة الميعاد';
   } else if (status === 'وقع' && getChecked('att').length === 0) {
     markBad(document.getElementById('attChecks'), firstBad);
     message = message || 'من فضلك اختار مرفق واحد على الأقل';
   } else if (REASONS[status] && !getRadio('reason')) {
     markBad(document.getElementById('reasonOpts'), firstBad);
-    message = message || 'من فضلك اختار السبب';
+    message = message || 'من فضلك اختار سبب عدم المقابلة';
   }
 
   if (message) {
@@ -558,7 +521,7 @@ function buildData() {
   const status = getRadio('status');
   return {
     date: v('date'), time: v('time'),
-    shift: getRadio('shift'), runnerCode: v('runnerCode'), runnerName: v('runnerName'),
+    shift: getRadio('shift'), runnerCode: session.code, runnerName: session.name,
     department: getRadio('department'), serial: v('serial'),
     productTypes: getChecked('product').join(' - '),
     status: status, notes: v('notes'),
@@ -602,10 +565,7 @@ function showDoneView(data, res) {
   document.getElementById('doneCount').textContent = res.count;
   document.getElementById('doneOk').textContent = res.okCount;
   document.getElementById('doneNotOk').textContent = res.notOkCount;
-  document.getElementById('formView').style.display = 'none';
-  document.getElementById('listView').style.display = 'none';
-  document.getElementById('doneView').style.display = 'block';
-  window.scrollTo(0, 0);
+  showScreen('done');
 }
 
 function resetAppointmentFields() {
@@ -619,52 +579,158 @@ function resetAppointmentFields() {
   refreshCount();
 }
 
-function showFormView() {
-  document.getElementById('formView').style.display = 'block';
-  document.getElementById('doneView').style.display = 'none';
-  document.getElementById('listView').style.display = 'none';
-  window.scrollTo(0, 0);
-}
-
 document.getElementById('newBtn').addEventListener('click', function() {
   resetAppointmentFields();
-  showFormView();
+  showScreen('form');
 });
 
-document.getElementById('exitBtn').addEventListener('click', function() {
-  resetAppointmentFields();
-  showFormView();
+document.getElementById('exitBtn').addEventListener('click', logout);
+
+document.getElementById('reviewBtn').addEventListener('click', function() {
+  const date = v('date');
+  if (!date) { showMsg('اختار تاريخ الميعاد الأول', false); return; }
+  loadMyList(date);
 });
 
+function loadMyList(date) {
+  runnerCall('list', { date: date }, 15000)
+    .then(function(res) {
+      renderList(res.items || [], date);
+    })
+    .catch(function() {
+      showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+    });
+}
+
+function renderList(items, date) {
+  document.getElementById('listDate').textContent = fmtDate(date);
+  document.getElementById('listName').textContent = session.name;
+  document.getElementById('listCode').textContent = 'الكود: ' + session.code;
+
+  let ok = 0;
+  const box = document.getElementById('listItems');
+  box.innerHTML = '';
+  items.forEach(function(it) {
+    if (it.status === 'وقع') ok++;
+    box.appendChild(buildMyItem(date, it));
+  });
+  if (items.length === 0) {
+    box.innerHTML = '<div class="empty">مفيش مواعيد مسجلة في اليوم ده</div>';
+  }
+  document.getElementById('listOk').textContent = 'OK = ' + ok;
+  document.getElementById('listNotOk').textContent = 'Not OK = ' + (items.length - ok);
+
+  showScreen('list');
+}
+
+function buildMyItem(date, it) {
+  const wrap = document.createElement('div');
+  wrap.className = 'item';
+
+  const s = document.createElement('div');
+  s.className = 's';
+  s.textContent = 'السيريال: ' + it.serial;
+  wrap.appendChild(s);
+
+  const p = document.createElement('div');
+  p.className = 'p';
+  p.textContent = (it.product || 'بدون نوع منتج');
+  wrap.appendChild(p);
+
+  const t = document.createElement('div');
+  t.className = 't';
+  t.textContent = it.time + ' - الشيفت ' + it.shift;
+  wrap.appendChild(t);
+
+  const edits = document.createElement('div');
+  edits.className = 'edits';
+
+  const statusSel = document.createElement('select');
+  ['وقع', 'غير موجود', 'لا يرد'].forEach(function(st) {
+    const o = document.createElement('option');
+    o.value = st;
+    o.textContent = st;
+    if (st === it.status) o.selected = true;
+    statusSel.appendChild(o);
+  });
+
+  const shiftSel = document.createElement('select');
+  ['صباحي', 'مسائي'].forEach(function(sh) {
+    const o = document.createElement('option');
+    o.value = sh;
+    o.textContent = sh;
+    if (sh === it.shift) o.selected = true;
+    shiftSel.appendChild(o);
+  });
+
+  function saveEdit() {
+    showMsg('جاري الحفظ...', true);
+    runnerCall('editmine', { date: date, serial: it.serial, status: statusSel.value, shift: shiftSel.value }, 20000)
+      .then(function(res) {
+        if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
+        showMsg('تم التعديل ✓', true);
+        loadMyList(date);
+      })
+      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); });
+  }
+
+  statusSel.addEventListener('change', saveEdit);
+  shiftSel.addEventListener('change', saveEdit);
+
+  edits.appendChild(statusSel);
+  edits.appendChild(shiftSel);
+  wrap.appendChild(edits);
+
+  const del = document.createElement('button');
+  del.className = 'del';
+  del.textContent = 'حذف الميعاد';
+  del.addEventListener('click', function() {
+    if (!confirm('متأكد إنك عايز تحذف السيريال ' + it.serial + '؟')) return;
+    showMsg('جاري الحذف...', true);
+    runnerCall('deletemine', { date: date, serial: it.serial }, 20000)
+      .then(function(res) {
+        if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
+        showMsg('تم الحذف ✓', true);
+        loadMyList(date);
+      })
+      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); });
+  });
+  wrap.appendChild(del);
+
+  return wrap;
+}
+
+document.getElementById('backBtn').addEventListener('click', function() {
+  showScreen('form');
+});
+
+let sending = false;
 async function sendAppointment() {
+  if (sending) return;
+  sending = true;
   const btn = document.getElementById('btn');
   const data = buildData();
 
   btn.disabled = true;
-  showMsg('جاري تحديد الموقع...', true);
-
-  const loc = await getLocation();
-  if (!loc) {
-    btn.disabled = false;
-    showMsg('مقدرناش نحدد الموقع. فعّل GPS ووافق على الإذن وحاول تاني', false);
-    return;
-  }
-  data.lat = loc.lat;
-  data.lng = loc.lng;
-
   showMsg('جاري الحفظ...', true);
 
+  // لو الموقع مش متاح نكمل من غيره
+  const loc = await getLocation();
+  data.lat = loc ? loc.lat : '';
+  data.lng = loc ? loc.lng : '';
+
   try {
-    const res = await jsonp({ action: 'save', payload: JSON.stringify(data) }, 25000);
-    btn.disabled = false;
+    const res = await runnerCall('save', { payload: JSON.stringify(data) }, 25000);
     if (res.ok) {
       showDoneView(data, res);
     } else {
       showMsg(res.error || 'حصل خطأ في الحفظ', false);
     }
   } catch (err) {
-    btn.disabled = false;
     showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+  } finally {
+    btn.disabled = false;
+    sending = false;
   }
 }
 </script>
