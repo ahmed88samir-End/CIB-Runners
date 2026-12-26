@@ -103,6 +103,24 @@
   .item .edits select { font-size: 14px; padding: 8px; margin-top: 0; }
   .item .del { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #c0392b; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
   .empty { text-align: center; color: #6B7A90; margin-top: 16px; }
+
+  @media (orientation: landscape) and (max-width: 900px) {
+    body::before {
+      content: "يرجى تدوير الهاتف للوضع الرأسي";
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #042A52;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 24px;
+      text-align: center;
+    }
+  }
 </style>
 </head>
 <body>
@@ -296,10 +314,17 @@ const REASONS = {
 
 const QTY_KEYS = ['card', 'limit'];
 const SESSION_KEY = 'cib_runner_session';
+const DRAFT_KEY = 'cib_draft_appt';
 const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة أخري - قمت بإدخال نفس السيريال من قبل';
 const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
 
 let session = null;
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, function(m) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+  });
+}
 
 function jsonp(params, timeoutMs) {
   return new Promise(function(resolve, reject) {
@@ -451,7 +476,6 @@ document.getElementById('statusGrid').addEventListener('click', function() {
   setTimeout(updateStatusSections, 0);
 });
 
-// المنتجات: الكمية بتتفعل بس للكارت وزيادة الحد
 document.querySelectorAll('input[name="product"]').forEach(function(cb) {
   cb.addEventListener('change', function() {
     const key = cb.dataset.key;
@@ -575,7 +599,6 @@ function validateForm() {
   return true;
 }
 
-// تجميع المنتجات بعددها
 function getProducts() {
   const labels = [];
   const counts = {};
@@ -615,7 +638,7 @@ function buildData() {
 }
 
 function line(label, value) {
-  return '<div class="review-line"><b>' + label + ':</b> ' + (value || '-') + '</div>';
+  return '<div class="review-line"><b>' + escapeHtml(label) + ':</b> ' + escapeHtml(value || '-') + '</div>';
 }
 
 document.getElementById('btn').addEventListener('click', function() {
@@ -682,12 +705,18 @@ document.getElementById('exitBtn').addEventListener('click', logout);
 document.getElementById('reviewBtn').addEventListener('click', function() {
   const date = v('date');
   if (!date) { showMsg('اختار تاريخ الميعاد الأول', false); return; }
-  loadMyList(date);
+  const btn = this;
+  btn.disabled = true;
+  showMsg('جاري التحميل...', true);
+  loadMyList(date).finally(function() {
+    btn.disabled = false;
+  });
 });
 
 function loadMyList(date) {
-  runnerCall('list', { date: date }, 15000)
+  return runnerCall('list', { date: date }, 15000)
     .then(function(res) {
+      showMsg('', true);
       renderList(res.items || [], date);
     })
     .catch(function() {
@@ -756,15 +785,27 @@ function buildMyItem(date, it) {
     shiftSel.appendChild(o);
   });
 
+  const del = document.createElement('button');
+  del.className = 'del';
+  del.textContent = 'حذف الميعاد';
+
+  function setBusy(busy) {
+    statusSel.disabled = busy;
+    shiftSel.disabled = busy;
+    del.disabled = busy;
+  }
+
   function saveEdit() {
+    setBusy(true);
     showMsg('جاري الحفظ...', true);
     runnerCall('editmine', { date: date, serial: it.serial, status: statusSel.value, shift: shiftSel.value }, 20000)
       .then(function(res) {
         if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
         showMsg('تم التعديل ✓', true);
-        loadMyList(date);
+        return loadMyList(date);
       })
-      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); });
+      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); })
+      .finally(function() { setBusy(false); });
   }
 
   statusSel.addEventListener('change', saveEdit);
@@ -774,19 +815,18 @@ function buildMyItem(date, it) {
   edits.appendChild(shiftSel);
   wrap.appendChild(edits);
 
-  const del = document.createElement('button');
-  del.className = 'del';
-  del.textContent = 'حذف الميعاد';
   del.addEventListener('click', function() {
     if (!confirm('متأكد إنك عايز تحذف السيريال ' + it.serial + '؟')) return;
+    setBusy(true);
     showMsg('جاري الحذف...', true);
     runnerCall('deletemine', { date: date, serial: it.serial }, 20000)
       .then(function(res) {
         if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
         showMsg('تم الحذف ✓', true);
-        loadMyList(date);
+        return loadMyList(date);
       })
-      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); });
+      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); })
+      .finally(function() { setBusy(false); });
   });
   wrap.appendChild(del);
 
@@ -804,6 +844,8 @@ async function sendAppointment() {
   const btn = document.getElementById('btn');
   const data = buildData();
 
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch (e) {}
+
   btn.disabled = true;
   showMsg('جاري الحفظ...', true);
 
@@ -814,6 +856,7 @@ async function sendAppointment() {
   try {
     const res = await runnerCall('save', { payload: JSON.stringify(data) }, 25000);
     if (res.ok) {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
       showDoneView(data, res);
     } else {
       showMsg(res.error || 'خطأ في الحفظ', false);
@@ -824,6 +867,10 @@ async function sendAppointment() {
     btn.disabled = false;
     sending = false;
   }
+}
+
+if (screen.orientation && screen.orientation.lock) {
+  screen.orientation.lock('portrait').catch(function() {});
 }
 </script>
 </body>
