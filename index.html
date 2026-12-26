@@ -42,6 +42,27 @@
   .checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
   .checks input[type=checkbox] { width: 20px; height: 20px; margin: 0; padding: 0; }
 
+  #reasonOpts label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    width: 100%;
+    margin: 0;
+    font-weight: normal;
+    color: #0B2545;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  #reasonOpts input[type="radio"] {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+  }
+
   .prodrow { display: flex; align-items: center; gap: 10px; min-height: 44px; }
   .prodrow label { flex: 1; display: flex; align-items: center; gap: 10px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
   .prodrow input[type=checkbox] { width: 20px; height: 20px; margin: 0; padding: 0; }
@@ -462,8 +483,10 @@ function updateStatusSections() {
       input.type = 'radio';
       input.name = 'reason';
       input.value = text;
+      const span = document.createElement('span');
+      span.textContent = text;
       label.appendChild(input);
-      label.appendChild(document.createTextNode(' ' + text));
+      label.appendChild(span);
       reasonOpts.appendChild(label);
     });
   }
@@ -875,3 +898,4 @@ if (screen.orientation && screen.orientation.lock) {
 </script>
 </body>
 </html>
+
