@@ -157,7 +157,7 @@
     <div id="loginView">
       <h2>تسجيل الدخول</h2>
       <label class="title">كود المندوب</label>
-      <input id="loginCode" inputmode="numeric">
+      <input id="loginCode" inputmode="numeric" pattern="[0-9]*" autocomplete="username">
       <label class="title">كلمة السر</label>
       <input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password">
       <button type="button" class="submit" id="loginBtn" style="width:100%;min-height:54px;margin-top:20px;padding:14px;background:#003366;color:#fff;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer;">دخول</button>
@@ -415,10 +415,15 @@ function showScreen(name) {
   window.scrollTo(0, 0);
 }
 
+document.getElementById('loginCode').addEventListener('input', function() {
+  this.value = this.value.replace(/[^0-9]/g, '');
+});
+
 document.getElementById('loginBtn').addEventListener('click', function() {
-  const code = document.getElementById('loginCode').value.trim();
+  const code = document.getElementById('loginCode').value.replace(/[^0-9]/g, '').trim();
   const pin = document.getElementById('loginPin').value.trim();
-  if (!code || !pin) { showMsg('اكتب كود المندوب وكلمة السر', false); return; }
+  document.getElementById('loginCode').value = code;
+  if (!code || !pin) { showMsg('اكتب كود المندوب (أرقام فقط) وكلمة السر', false); return; }
   showMsg('جاري الدخول...', true);
   jsonp({ action: 'login', code: code, pin: pin }, 15000)
     .then(function(res) {
@@ -462,7 +467,7 @@ document.getElementById('logoutBtn').addEventListener('click', logout);
     })
     .catch(function() {
       showScreen('login');
-      document.getElementById('loginCode').value = saved.code;
+      document.getElementById('loginCode').value = String(saved.code).replace(/[^0-9]/g, '');
       showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
     });
 })();
@@ -898,4 +903,3 @@ if (screen.orientation && screen.orientation.lock) {
 </script>
 </body>
 </html>
-
