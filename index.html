@@ -23,6 +23,11 @@
   input, select, textarea { width: 100%; padding: 12px; margin-top: 6px; font-size: 16px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FFFFFF; font-family: inherit; }
   input[readonly] { background: #F3F6FA; color: #003366; font-weight: bold; }
 
+  /* إخفاء أسهم حقول الأرقام */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
 
@@ -157,9 +162,9 @@
     <div id="loginView">
       <h2>تسجيل الدخول</h2>
       <label class="title">كود المندوب</label>
-      <input id="loginCode" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+      <input id="loginCode" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
       <label class="title">كلمة السر</label>
-      <input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password">
+      <input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password">
       <button type="button" class="submit" id="loginBtn" style="width:100%;min-height:54px;margin-top:20px;padding:14px;background:#003366;color:#fff;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer;">دخول</button>
     </div>
 
@@ -214,11 +219,11 @@
         <div class="row2">
           <div class="col-2">
             <label class="title">سيريال الميعاد *</label>
-            <input id="serial" inputmode="numeric" data-group>
+            <input id="serial" type="number" inputmode="numeric" pattern="[0-9]*" data-group>
           </div>
           <div class="col-1">
             <label class="title">كود المنطقة</label>
-            <input id="regionCode" inputmode="numeric">
+            <input id="regionCode" type="number" inputmode="numeric" pattern="[0-9]*">
           </div>
         </div>
         <div class="warn" id="serialWarn"></div>
@@ -347,6 +352,14 @@ function escapeHtml(s) {
   });
 }
 
+function saveSession(obj) {
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
+}
+
 function jsonp(params, timeoutMs) {
   return new Promise(function(resolve, reject) {
     const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -416,11 +429,12 @@ function showScreen(name) {
 }
 
 document.getElementById('loginCode').addEventListener('input', function() {
-  this.value = this.value.replace(/[^0-9]/g, '');
+  const clean = String(this.value || '').replace(/[^0-9]/g, '');
+  if (this.value !== clean) this.value = clean;
 });
 
 document.getElementById('loginBtn').addEventListener('click', function() {
-  const code = document.getElementById('loginCode').value.replace(/[^0-9]/g, '').trim();
+  const code = String(document.getElementById('loginCode').value || '').replace(/[^0-9]/g, '').trim();
   const pin = document.getElementById('loginPin').value.trim();
   document.getElementById('loginCode').value = code;
   if (!code || !pin) { showMsg('اكتب كود المندوب (أرقام فقط) وكلمة السر', false); return; }
@@ -429,7 +443,7 @@ document.getElementById('loginBtn').addEventListener('click', function() {
     .then(function(res) {
       if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
       session = { code: code, pin: pin, name: res.name };
-      try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+      saveSession(session);
       showMsg('', true);
       openForm();
     })
@@ -440,7 +454,7 @@ document.getElementById('loginBtn').addEventListener('click', function() {
 
 function openForm() {
   document.getElementById('runnerCode').value = session.code;
-  document.getElementById('runnerName').value = session.name;
+  document.getElementById('runnerName').value = session.name || '';
   showScreen('form');
   refreshCount();
 }
@@ -456,19 +470,29 @@ function logout() {
 document.getElementById('logoutBtn').addEventListener('click', logout);
 
 (function autoLogin() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
-  if (!saved || !saved.code || !saved.pin) { showScreen('login'); return; }
-  jsonp({ action: 'login', code: saved.code, pin: saved.pin }, 15000)
+  const saved = loadSession();
+  if (!saved || !saved.code || !saved.pin) {
+    showScreen('login');
+    return;
+  }
+  // الدخول فوراً بالبيانات المحفوظة لتفادي طلب تسجيل الدخول عند ضعف الشبكة داخل التطبيق
+  session = { code: String(saved.code), pin: String(saved.pin), name: saved.name || '' };
+  openForm();
+
+  // التحقق في الخلفية: لا يتم مسح الجلسة إلا إذا رفض السيرفر البيانات صراحةً
+  jsonp({ action: 'login', code: session.code, pin: session.pin }, 15000)
     .then(function(res) {
-      if (!res.ok) { logout(); showMsg(res.error || 'سجّل دخول تاني', false); return; }
-      session = { code: saved.code, pin: saved.pin, name: res.name };
-      openForm();
+      if (res && res.ok) {
+        session.name = res.name || session.name;
+        saveSession(session);
+        document.getElementById('runnerName').value = session.name;
+      } else if (res && res.ok === false && res.error) {
+        logout();
+        showMsg(res.error, false);
+      }
     })
     .catch(function() {
-      showScreen('login');
-      document.getElementById('loginCode').value = String(saved.code).replace(/[^0-9]/g, '');
-      showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+      // في حالة انقطاع الشبكة أو بطئها: نبقي المندوب مسجل دخول
     });
 })();
 
@@ -534,7 +558,8 @@ document.addEventListener('change', function(e) {
 
 // كود المنطقة اختياري: أرقام بس
 document.getElementById('regionCode').addEventListener('input', function() {
-  this.value = this.value.replace(/[^0-9]/g, '');
+  const clean = String(this.value || '').replace(/[^0-9]/g, '');
+  if (this.value !== clean) this.value = clean;
 });
 
 function refreshCount() {
@@ -571,7 +596,8 @@ function checkSerial() {
 
 let serialTimer = null;
 document.getElementById('serial').addEventListener('input', function() {
-  this.value = this.value.replace(/[^0-9]/g, '');
+  const clean = String(this.value || '').replace(/[^0-9]/g, '');
+  if (this.value !== clean) this.value = clean;
   clearTimeout(serialTimer);
   if (!this.value) { document.getElementById('serialWarn').textContent = ''; return; }
   serialTimer = setTimeout(checkSerial, 500);
