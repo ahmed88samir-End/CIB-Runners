@@ -178,8 +178,8 @@
             <input id="serial" inputmode="numeric" data-group>
           </div>
           <div class="col-1">
-            <label class="title">كود المنطقة *</label>
-            <input id="regionCode" inputmode="numeric" data-group>
+            <label class="title">كود المنطقة</label>
+            <input id="regionCode" inputmode="numeric">
           </div>
         </div>
         <div class="warn" id="serialWarn"></div>
@@ -480,6 +480,7 @@ document.addEventListener('change', function(e) {
   if (g) g.classList.remove('invalid');
 });
 
+// كود المنطقة اختياري: أرقام بس
 document.getElementById('regionCode').addEventListener('input', function() {
   this.value = this.value.replace(/[^0-9]/g, '');
 });
@@ -553,7 +554,6 @@ function validateForm() {
   if (!getRadio('shift')) { markBad(document.getElementById('shiftGroup'), firstBad); message = message || 'من فضلك اختار الشيفت'; }
   if (!getRadio('department')) { markBad(document.getElementById('deptGroup'), firstBad); message = message || 'من فضلك اختار الإدارة'; }
   if (!v('serial')) { markBad(document.getElementById('serial'), firstBad); message = message || 'من فضلك اكتب سيريال الميعاد'; }
-  if (!v('regionCode')) { markBad(document.getElementById('regionCode'), firstBad); message = message || 'من فضلك اكتب كود المنطقة'; }
 
   const status = getRadio('status');
   if (!status) {
@@ -627,7 +627,7 @@ document.getElementById('btn').addEventListener('click', function() {
     line('المندوب', d.runnerName + ' (' + d.runnerCode + ')') +
     line('الإدارة', d.department) +
     line('السيريال', d.serial) +
-    line('كود المنطقة', d.regionCode) +
+    line('كود المنطقة', d.regionCode || '-') +
     line('المنتجات', d.productTypes || '-') +
     line('الحالة', d.status) +
     (d.attachments ? line('المرفقات', d.attachments) : '') +
@@ -816,10 +816,10 @@ async function sendAppointment() {
     if (res.ok) {
       showDoneView(data, res);
     } else {
-      showMsg(res.error || 'حصل خطأ في الحفظ', false);
+      showMsg(res.error || 'خطأ في الحفظ', false);
     }
   } catch (err) {
-    showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+    showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false);
   } finally {
     btn.disabled = false;
     sending = false;
