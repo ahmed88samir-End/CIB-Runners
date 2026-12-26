@@ -26,6 +26,10 @@
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
 
+  .row2 { display: flex; gap: 10px; align-items: flex-start; }
+  .row2 .col-2 { flex: 2; min-width: 0; }
+  .row2 .col-1 { flex: 1; min-width: 0; }
+
   .opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
   .opt { flex: 1; min-width: 90px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #C9D3E0; border-radius: 8px; padding: 10px 8px; cursor: pointer; background: #FFFFFF; color: #0B2545; font-size: 15px; font-weight: normal; margin: 0; }
   .opt input { width: 20px; height: 20px; margin: 0; padding: 0; }
@@ -36,7 +40,12 @@
 
   .checks { margin-top: 6px; padding: 6px 12px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FAFBFD; }
   .checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
-  .checks input { width: 20px; height: 20px; margin: 0; padding: 0; }
+  .checks input[type=checkbox] { width: 20px; height: 20px; margin: 0; padding: 0; }
+
+  .prodrow { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .prodrow label { flex: 1; display: flex; align-items: center; gap: 10px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
+  .prodrow input[type=checkbox] { width: 20px; height: 20px; margin: 0; padding: 0; }
+  .prodrow .qty { width: 70px; padding: 8px; margin: 0; text-align: center; font-size: 15px; }
 
   .linkbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 13px; cursor: pointer; }
   .reviewbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #FFFFFF; border: 1px solid #003366; border-radius: 8px; color: #003366; font-size: 13px; font-weight: bold; cursor: pointer; }
@@ -163,20 +172,40 @@
           <label class="opt"><input type="radio" name="department" value="اخرى">اخرى</label>
         </div>
 
-        <label class="title">سيريال الميعاد *</label>
-        <input id="serial" inputmode="numeric" data-group>
+        <div class="row2">
+          <div class="col-2">
+            <label class="title">سيريال الميعاد *</label>
+            <input id="serial" inputmode="numeric" data-group>
+          </div>
+          <div class="col-1">
+            <label class="title">كود المنطقة *</label>
+            <input id="regionCode" inputmode="numeric" data-group>
+          </div>
+        </div>
         <div class="warn" id="serialWarn"></div>
 
         <label class="title">نوع المنتج</label>
-        <div class="checks">
-          <label><input type="checkbox" name="product" value="كارت مشتريات">كارت مشتريات</label>
-          <label><input type="checkbox" name="product" value="قرض">قرض</label>
-          <label><input type="checkbox" name="product" value="شيكات">شيكات</label>
-          <label><input type="checkbox" name="product" value="زيادة حد ائتماني">زيادة حد ائتماني</label>
-          <label><input type="checkbox" name="product" value="ROD">ROD</label>
-          <label><input type="checkbox" name="product" value="KYC">KYC</label>
-          <label><input type="checkbox" name="product" value="فتح حساب">فتح حساب</label>
-          <label><input type="checkbox" name="product" value="مستندات أخرى">مستندات أخرى</label>
+        <div class="checks" id="productsBox">
+          <div class="prodrow">
+            <label><input type="checkbox" name="product" data-key="card" value="كارت مشتريات">كارت مشتريات</label>
+            <input type="number" class="qty" id="qty_card" min="1" max="50" value="1" inputmode="numeric" disabled>
+          </div>
+          <div class="prodrow">
+            <label><input type="checkbox" name="product" data-key="limit" value="زيادة حد ائتماني">زيادة حد ائتماني</label>
+            <input type="number" class="qty" id="qty_limit" min="1" max="50" value="1" inputmode="numeric" disabled>
+          </div>
+          <div class="prodrow">
+            <label><input type="checkbox" name="product" data-key="loan" value="قرض شخصي">قرض شخصي</label>
+          </div>
+          <div class="prodrow">
+            <label><input type="checkbox" name="product" data-key="cheque" value="شيكات">شيكات</label>
+          </div>
+          <div class="prodrow">
+            <label><input type="checkbox" name="product" data-key="rod" value="ROD">ROD</label>
+          </div>
+          <div class="prodrow">
+            <label><input type="checkbox" name="product" data-key="docs" value="مستندات أخرى">مستندات أخرى</label>
+          </div>
         </div>
 
         <label class="title">حالة الميعاد *</label>
@@ -210,7 +239,7 @@
       </section>
     </div>
 
-    <!-- مراجعة المواعيد (تعديل وحذف) -->
+    <!-- مراجعة المواعيد -->
     <div id="listView" style="display:none;">
       <div class="lhead">
         <div class="ldate" id="listDate"></div>
@@ -265,6 +294,7 @@ const REASONS = {
   'غير موجود': ['منطقة لا تزار', 'رفض التوقيع', 'العميل غير متاح اليوم بعلم السيلز', 'طلب التأجيل بعلم السيلز']
 };
 
+const QTY_KEYS = ['card', 'limit'];
 const SESSION_KEY = 'cib_runner_session';
 const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة أخري - قمت بإدخال نفس السيريال من قبل';
 const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
@@ -421,12 +451,37 @@ document.getElementById('statusGrid').addEventListener('click', function() {
   setTimeout(updateStatusSections, 0);
 });
 
+// المنتجات: الكمية بتتفعل بس للكارت وزيادة الحد
+document.querySelectorAll('input[name="product"]').forEach(function(cb) {
+  cb.addEventListener('change', function() {
+    const key = cb.dataset.key;
+    if (QTY_KEYS.indexOf(key) !== -1) {
+      const q = document.getElementById('qty_' + key);
+      q.disabled = !cb.checked;
+      if (!cb.checked) q.value = 1;
+    }
+    document.getElementById('productsBox').classList.remove('invalid');
+  });
+});
+
+['qty_card', 'qty_limit'].forEach(function(id) {
+  document.getElementById(id).addEventListener('input', function() {
+    this.value = this.value.replace(/[^0-9]/g, '');
+    if (this.value === '' || parseInt(this.value, 10) < 1) this.value = '1';
+    if (parseInt(this.value, 10) > 50) this.value = '50';
+  });
+});
+
 document.addEventListener('input', function(e) {
   if (e.target.classList) e.target.classList.remove('invalid');
 });
 document.addEventListener('change', function(e) {
   const g = e.target.closest ? e.target.closest('[data-group]') : null;
   if (g) g.classList.remove('invalid');
+});
+
+document.getElementById('regionCode').addEventListener('input', function() {
+  this.value = this.value.replace(/[^0-9]/g, '');
 });
 
 function refreshCount() {
@@ -498,6 +553,7 @@ function validateForm() {
   if (!getRadio('shift')) { markBad(document.getElementById('shiftGroup'), firstBad); message = message || 'من فضلك اختار الشيفت'; }
   if (!getRadio('department')) { markBad(document.getElementById('deptGroup'), firstBad); message = message || 'من فضلك اختار الإدارة'; }
   if (!v('serial')) { markBad(document.getElementById('serial'), firstBad); message = message || 'من فضلك اكتب سيريال الميعاد'; }
+  if (!v('regionCode')) { markBad(document.getElementById('regionCode'), firstBad); message = message || 'من فضلك اكتب كود المنطقة'; }
 
   const status = getRadio('status');
   if (!status) {
@@ -519,13 +575,39 @@ function validateForm() {
   return true;
 }
 
+// تجميع المنتجات بعددها
+function getProducts() {
+  const labels = [];
+  const counts = {};
+  document.querySelectorAll('input[name="product"]:checked').forEach(function(cb) {
+    const key = cb.dataset.key;
+    let qty = 1;
+    if (QTY_KEYS.indexOf(key) !== -1) {
+      qty = Math.max(1, parseInt(document.getElementById('qty_' + key).value, 10) || 1);
+    }
+    counts[key] = qty;
+    labels.push(cb.value + (qty > 1 ? ' × ' + qty : ''));
+  });
+  return { labels: labels, counts: counts };
+}
+
 function buildData() {
   const status = getRadio('status');
+  const prods = getProducts();
   return {
     date: v('date'), time: v('time'),
     shift: getRadio('shift'), runnerCode: session.code, runnerName: session.name,
     department: getRadio('department'), serial: v('serial'),
-    productTypes: getChecked('product').join(' - '),
+    regionCode: v('regionCode'),
+    productTypes: prods.labels.join(' - '),
+    productCounts: {
+      card: prods.counts.card || 0,
+      limit: prods.counts.limit || 0,
+      loan: prods.counts.loan ? 1 : 0,
+      cheque: prods.counts.cheque ? 1 : 0,
+      rod: prods.counts.rod ? 1 : 0,
+      docs: prods.counts.docs ? 1 : 0
+    },
     status: status, notes: v('notes'),
     attachments: status === 'وقع' ? getChecked('att').join(' - ') : '',
     reason: REASONS[status] ? getRadio('reason') : ''
@@ -545,7 +627,8 @@ document.getElementById('btn').addEventListener('click', function() {
     line('المندوب', d.runnerName + ' (' + d.runnerCode + ')') +
     line('الإدارة', d.department) +
     line('السيريال', d.serial) +
-    line('نوع المنتج', d.productTypes) +
+    line('كود المنطقة', d.regionCode) +
+    line('المنتجات', d.productTypes || '-') +
     line('الحالة', d.status) +
     (d.attachments ? line('المرفقات', d.attachments) : '') +
     (d.reason ? line('السبب', d.reason) : '') +
@@ -574,7 +657,15 @@ function resetAppointmentFields() {
   ['serial','notes'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('serialWarn').textContent = '';
   document.querySelectorAll('input[name="shift"], input[name="department"], input[name="status"], input[name="reason"]').forEach(r => r.checked = false);
-  document.querySelectorAll('input[name="att"], input[name="product"]').forEach(c => c.checked = false);
+  document.querySelectorAll('input[name="att"]').forEach(c => c.checked = false);
+  document.querySelectorAll('input[name="product"]').forEach(function(c) {
+    c.checked = false;
+    const key = c.dataset.key;
+    if (QTY_KEYS.indexOf(key) !== -1) {
+      document.getElementById('qty_' + key).value = 1;
+      document.getElementById('qty_' + key).disabled = true;
+    }
+  });
   updateStatusSections();
   setNow();
   showMsg('', true);
