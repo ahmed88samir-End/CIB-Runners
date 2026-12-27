@@ -345,6 +345,12 @@ const VERIFY_EVERY_MS = 60 * 60 * 1000;
 const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة أخري - قمت بإدخال نفس السيريال من قبل';
 const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
 
+// الصفحة دي بتتفتح من تطبيق الأندرويد لو الرابط فيه app=1
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const IS_APP = URL_PARAMS.get('app') === '1';
+const URL_CODE = URL_PARAMS.get('ac') || '';
+const URL_PIN = URL_PARAMS.get('ap') || '';
+
 const ACTION_LABELS = {
   login: 'جاري الدخول',
   day: 'جاري تحميل المواعيد',
@@ -374,6 +380,13 @@ function saveSession(obj) {
 }
 function isRemembered() {
   return storeGet(REMEMBER_KEY) !== '0';
+}
+
+// ---------- التواصل مع تطبيق الأندرويد ----------
+// الصفحة بتبعت أوامر للتطبيق بروابط cibapp://، والتطبيق بيلقطها ويحفظ البيانات
+function sendToApp(url) {
+  if (!IS_APP) return;
+  window.location.href = url;
 }
 
 // ---------- شريط التحميل ----------
@@ -496,33 +509,45 @@ document.getElementById('rememberMe').addEventListener('change', function() {
   if (!this.checked) storeDel(LAST_PIN_KEY);
 });
 
-document.getElementById('loginBtn').addEventListener('click', function() {
-  const code = String(document.getElementById('loginCode').value || '').replace(/[^0-9]/g, '').trim();
-  const pin = document.getElementById('loginPin').value.trim();
-  document.getElementById('loginCode').value = code;
-  if (!code || !pin) { showMsg('اكتب كود المندوب (أرقام فقط) وكلمة السر', false); return; }
+function doLogin(code, pin, fromUrl) {
   const stop = loaderBegin(ACTION_LABELS.login);
-  jsonp({ action: 'login', code: code, pin: pin }, 15000)
+  return jsonp({ action: 'login', code: code, pin: pin }, 15000)
     .then(function(res) {
-      if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
+      if (!res.ok) {
+        if (fromUrl) { sendToApp('cibapp://clear'); }
+        showMsg(res.error || 'حصل خطأ', false);
+        showScreen('login');
+        return;
+      }
       session = { code: code, pin: pin, name: res.name, verifiedAt: Date.now() };
-      const remember = document.getElementById('rememberMe').checked;
+      const remember = fromUrl ? true : document.getElementById('rememberMe').checked;
       storeSet(REMEMBER_KEY, remember ? '1' : '0');
       storeSet(LAST_CODE_KEY, code);
       if (remember) {
         saveSession(session);
         storeSet(LAST_PIN_KEY, pin);
+        if (!fromUrl) sendToApp('cibapp://save/' + code + '/' + pin);
       } else {
         storeDel(SESSION_KEY);
         storeDel(LAST_PIN_KEY);
+        sendToApp('cibapp://clear');
       }
       showMsg('', true);
       openForm();
     })
     .catch(function() {
       showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+      showScreen('login');
     })
     .finally(stop);
+}
+
+document.getElementById('loginBtn').addEventListener('click', function() {
+  const code = String(document.getElementById('loginCode').value || '').replace(/[^0-9]/g, '').trim();
+  const pin = document.getElementById('loginPin').value.trim();
+  document.getElementById('loginCode').value = code;
+  if (!code || !pin) { showMsg('اكتب كود المندوب (أرقام فقط) وكلمة السر', false); return; }
+  doLogin(code, pin, false);
 });
 
 function openForm() {
@@ -533,12 +558,14 @@ function openForm() {
   refreshCount();
 }
 
-// الخروج: بيقفل الجلسة، والكود بيفضل في الخانة، والباسورد بيتمسح لو مش متذكّر
+// الخروج: بيقفل الجلسة، والكود بيفضل، والباسورد بيتمسح
 function logout() {
   storeDel(SESSION_KEY);
+  storeDel(LAST_PIN_KEY);
   session = null;
+  sendToApp('cibapp://clear');
   document.getElementById('loginCode').value = storeGet(LAST_CODE_KEY);
-  document.getElementById('loginPin').value = isRemembered() ? storeGet(LAST_PIN_KEY) : '';
+  document.getElementById('loginPin').value = '';
   document.getElementById('rememberMe').checked = isRemembered();
   showScreen('login');
 }
@@ -546,6 +573,14 @@ function logout() {
 document.getElementById('logoutBtn').addEventListener('click', logout);
 
 (function init() {
+  // لو الصفحة اتفتحت من التطبيق ومعاها بيانات في الرابط: دخول تلقائي
+  if (IS_APP && URL_CODE && URL_PIN) {
+    // نشيل البيانات من الرابط عشان الباسورد ما يفضلش ظاهر
+    history.replaceState(null, '', window.location.pathname + '?app=1');
+    doLogin(URL_CODE, URL_PIN, true);
+    return;
+  }
+
   document.getElementById('loginCode').value = storeGet(LAST_CODE_KEY);
   document.getElementById('rememberMe').checked = isRemembered();
   document.getElementById('loginPin').value = isRemembered() ? storeGet(LAST_PIN_KEY) : '';
@@ -558,7 +593,6 @@ document.getElementById('logoutBtn').addEventListener('click', logout);
   session = { code: String(saved.code), pin: String(saved.pin), name: saved.name || '', verifiedAt: saved.verifiedAt || 0 };
   openForm();
 
-  // نتحقق من الجلسة بس لو آخر تحقق كان من أكتر من ساعة
   if (Date.now() - session.verifiedAt < VERIFY_EVERY_MS) return;
   jsonp({ action: 'login', code: session.code, pin: session.pin }, 15000)
     .then(function(res) {
@@ -843,7 +877,6 @@ function showDoneView(data, res) {
   showScreen('done');
 }
 
-// تصفير الحقول بعد الحفظ، والشيفت والإدارة بيفضلوا محفوظين
 function resetAppointmentFields() {
   ['serial','notes','regionCode'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('serialWarn').textContent = '';
