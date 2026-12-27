@@ -526,7 +526,7 @@ function doLogin(code, pin, fromUrl) {
       if (remember) {
         saveSession(session);
         storeSet(LAST_PIN_KEY, pin);
-        if (!fromUrl) sendToApp('cibapp://save/' + code + '/' + pin);
+        if (!fromUrl) sendToApp('cibapp://save?ac=' + code + '&ap=' + pin);
       } else {
         storeDel(SESSION_KEY);
         storeDel(LAST_PIN_KEY);
