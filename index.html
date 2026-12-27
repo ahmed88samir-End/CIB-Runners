@@ -56,7 +56,6 @@
   .stepper { display: none; align-items: center; gap: 8px; }
   .stepper.show { display: flex; }
   .stepper button { width: 36px; height: 36px; border: 1px solid #003366; border-radius: 8px; background: #FFFFFF; color: #003366; font-size: 20px; font-weight: bold; line-height: 1; cursor: pointer; padding: 0; }
-  .stepper button:disabled { opacity: .4; }
   .stepper .stepval { min-width: 28px; text-align: center; font-weight: bold; color: #003366; font-size: 16px; }
 
   .linkbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 13px; cursor: pointer; }
@@ -66,6 +65,8 @@
   .info { margin-top: 10px; padding: 10px 12px; background: #F3F6FA; border-right: 4px solid #f48220; border-radius: 8px; color: #0B2545; font-size: 14px; }
   .info b { color: #003366; font-size: 16px; }
   .info .split { margin-top: 6px; color: #003366; font-weight: bold; }
+
+  .daysum { margin: 14px 0 0 0; padding: 10px 12px; background: #003366; color: #FFFFFF; border-radius: 10px; font-size: 14px; text-align: center; font-weight: bold; }
 
   .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; }
 
@@ -112,6 +113,8 @@
   .lhead .ldate { font-size: 18px; font-weight: bold; color: #003366; }
   .lhead .lname { margin-top: 4px; font-size: 15px; color: #0B2545; font-weight: bold; }
   .lhead .lcode { font-size: 13px; color: #6B7A90; }
+  .pchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .pchip { padding: 6px 10px; border-radius: 16px; background: #E8F1FB; color: #0B3C6F; font-size: 13px; font-weight: bold; }
   .item { border: 1px solid #C9D3E0; border-radius: 10px; padding: 12px; margin-top: 10px; background: #FAFBFD; }
   .item .s { font-weight: bold; color: #003366; font-size: 15px; }
   .item .p { color: #0B2545; font-size: 14px; margin-top: 4px; }
@@ -120,16 +123,6 @@
   .item .edits select { font-size: 14px; padding: 8px; margin-top: 0; }
   .item .del { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #c0392b; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
   .empty { text-align: center; color: #6B7A90; margin-top: 16px; }
-
-  @media (orientation: landscape) and (max-width: 900px) {
-    body::before {
-      content: "يرجى تدوير الهاتف للوضع الرأسي";
-      position: fixed; inset: 0; z-index: 9999;
-      background: #042A52; color: #FFFFFF;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; font-weight: bold; padding: 24px; text-align: center;
-    }
-  }
 </style>
 </head>
 <body>
@@ -277,6 +270,8 @@
         <div class="sec-title">ملاحظات</div>
         <textarea id="notes" rows="2"></textarea>
       </section>
+
+      <div class="daysum" id="daySummary" style="display:none;"></div>
     </div>
 
     <!-- مراجعة المواعيد -->
@@ -285,6 +280,7 @@
         <div class="ldate" id="listDate"></div>
         <div class="lname" id="listName"></div>
         <div class="lcode" id="listCode"></div>
+        <div class="pchips" id="prodSummary"></div>
       </div>
       <div class="chips">
         <div class="chip ok" id="listOk"></div>
@@ -337,7 +333,10 @@ const REASONS = {
 const QTY_KEYS = ['card', 'limit'];
 const SESSION_KEY = 'cib_runner_session';
 const LAST_CODE_KEY = 'cib_last_code';
-const DRAFT_KEY = 'cib_draft_appt';
+const LAST_PIN_KEY = 'cib_last_pin';
+const LAST_SHIFT_KEY = 'cib_last_shift';
+const LAST_DEPT_KEY = 'cib_last_dept';
+const VERIFY_EVERY_MS = 60 * 60 * 1000;
 const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة أخري - قمت بإدخال نفس السيريال من قبل';
 const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
 
@@ -351,6 +350,23 @@ const ACTION_LABELS = {
 };
 
 let session = null;
+
+// ---------- التخزين ----------
+function storeGet(key) {
+  try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+}
+function storeSet(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+}
+function storeDel(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
+function loadSession() {
+  try { return JSON.parse(storeGet(SESSION_KEY) || 'null'); } catch (e) { return null; }
+}
+function saveSession(obj) {
+  storeSet(SESSION_KEY, JSON.stringify(obj));
+}
 
 // ---------- شريط التحميل ----------
 let loaderCount = 0;
@@ -389,14 +405,6 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, function(m) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
   });
-}
-
-function saveSession(obj) {
-  try { localStorage.setItem(SESSION_KEY, JSON.stringify(obj)); } catch (e) {}
-}
-
-function loadSession() {
-  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; }
 }
 
 function jsonp(params, timeoutMs) {
@@ -480,61 +488,60 @@ document.getElementById('loginBtn').addEventListener('click', function() {
   const pin = document.getElementById('loginPin').value.trim();
   document.getElementById('loginCode').value = code;
   if (!code || !pin) { showMsg('اكتب كود المندوب (أرقام فقط) وكلمة السر', false); return; }
-  runnerCallLogin(code, pin)
+  const stop = loaderBegin(ACTION_LABELS.login);
+  jsonp({ action: 'login', code: code, pin: pin }, 15000)
     .then(function(res) {
       if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
-      session = { code: code, pin: pin, name: res.name };
+      session = { code: code, pin: pin, name: res.name, verifiedAt: Date.now() };
       saveSession(session);
-      try { localStorage.setItem(LAST_CODE_KEY, code); } catch (e) {}
+      storeSet(LAST_CODE_KEY, code);
+      storeSet(LAST_PIN_KEY, pin);
       showMsg('', true);
       openForm();
     })
     .catch(function() {
       showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
-    });
+    })
+    .finally(stop);
 });
-
-function runnerCallLogin(code, pin) {
-  const stop = loaderBegin(ACTION_LABELS.login);
-  return jsonp({ action: 'login', code: code, pin: pin }, 15000).finally(stop);
-}
 
 function openForm() {
   document.getElementById('runnerCode').value = session.code;
   document.getElementById('runnerName').value = session.name || '';
+  applyRememberedChoices();
   showScreen('form');
   refreshCount();
 }
 
-// الخروج: بيمسح الجلسة والباسورد، لكن كود المندوب بيفضل في خانة الدخول
+// الخروج: بيقفل الجلسة، وكود المندوب والباسورد بيفضلوا في خانات الدخول
 function logout() {
-  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  storeDel(SESSION_KEY);
   session = null;
-  document.getElementById('loginCode').value = getLastCode();
-  document.getElementById('loginPin').value = '';
+  document.getElementById('loginCode').value = storeGet(LAST_CODE_KEY);
+  document.getElementById('loginPin').value = storeGet(LAST_PIN_KEY);
   showScreen('login');
-}
-
-function getLastCode() {
-  try { return localStorage.getItem(LAST_CODE_KEY) || ''; } catch (e) { return ''; }
 }
 
 document.getElementById('logoutBtn').addEventListener('click', logout);
 
 (function init() {
-  document.getElementById('loginCode').value = getLastCode();
+  document.getElementById('loginCode').value = storeGet(LAST_CODE_KEY);
+  document.getElementById('loginPin').value = storeGet(LAST_PIN_KEY);
   const saved = loadSession();
   if (!saved || !saved.code || !saved.pin) {
     showScreen('login');
     return;
   }
-  // دخول فوري بالبيانات المحفوظة، والتحقق في الخلفية
-  session = { code: String(saved.code), pin: String(saved.pin), name: saved.name || '' };
+  session = { code: String(saved.code), pin: String(saved.pin), name: saved.name || '', verifiedAt: saved.verifiedAt || 0 };
   openForm();
+
+  // نتحقق من الجلسة بس لو آخر تحقق كان من أكتر من ساعة
+  if (Date.now() - session.verifiedAt < VERIFY_EVERY_MS) return;
   jsonp({ action: 'login', code: session.code, pin: session.pin }, 15000)
     .then(function(res) {
       if (res && res.ok) {
         session.name = res.name || session.name;
+        session.verifiedAt = Date.now();
         saveSession(session);
         document.getElementById('runnerName').value = session.name;
       } else if (res && res.ok === false && res.error) {
@@ -545,7 +552,28 @@ document.getElementById('logoutBtn').addEventListener('click', logout);
     .catch(function() {});
 })();
 
-// ---------- الشيفت والإدارة والحالة ----------
+// ---------- تذكر الشيفت والإدارة ----------
+function applyRememberedChoices() {
+  const lastShift = storeGet(LAST_SHIFT_KEY);
+  const lastDept = storeGet(LAST_DEPT_KEY);
+  if (lastShift) {
+    const r = document.querySelector('input[name="shift"][value="' + lastShift + '"]');
+    if (r) r.checked = true;
+  }
+  if (lastDept) {
+    const r = document.querySelector('input[name="department"][value="' + lastDept + '"]');
+    if (r) r.checked = true;
+  }
+}
+
+document.querySelectorAll('input[name="shift"]').forEach(function(r) {
+  r.addEventListener('change', function() { storeSet(LAST_SHIFT_KEY, r.value); });
+});
+document.querySelectorAll('input[name="department"]').forEach(function(r) {
+  r.addEventListener('change', function() { storeSet(LAST_DEPT_KEY, r.value); });
+});
+
+// ---------- الحالة والمرفقات والسبب ----------
 function updateStatusSections() {
   const status = getRadio('status');
   document.getElementById('attSection').style.display = (status === 'وقع') ? 'block' : 'none';
@@ -620,11 +648,13 @@ document.getElementById('regionCode').addEventListener('input', function() {
   if (this.value !== clean) this.value = clean;
 });
 
+// ---------- العداد وملخص اليوم ----------
 function refreshCount() {
   if (!session) return;
   const date = v('date');
   const box = document.getElementById('runnerInfo');
-  if (!date) { box.innerHTML = ''; return; }
+  const sum = document.getElementById('daySummary');
+  if (!date) { box.innerHTML = ''; sum.style.display = 'none'; return; }
   const token = session.code + '|' + date;
   box.dataset.token = token;
   runnerCall('day', { date: date }, 15000)
@@ -633,10 +663,13 @@ function refreshCount() {
       box.innerHTML =
         'عدد المواعيد التي تم إدخالها في يوم ' + fmtDate(date) + ' هو : <b>' + res.total + '</b>' +
         '<div class="split">OK = ' + res.ok + ' &nbsp;,&nbsp; Not OK = ' + res.notOk + '</div>';
+      sum.textContent = 'إجمالي اليوم: ' + res.total + '  |  OK: ' + res.ok + '  |  Not OK: ' + res.notOk;
+      sum.style.display = 'block';
     })
     .catch(function() {});
 }
 
+// ---------- التحقق من السيريال (مكان واحد: عند الكتابة) ----------
 function checkSerial() {
   if (!session) return;
   const val = v('serial');
@@ -661,10 +694,7 @@ document.getElementById('serial').addEventListener('input', function() {
   serialTimer = setTimeout(checkSerial, 700);
 });
 
-document.getElementById('date').addEventListener('change', function() {
-  refreshCount();
-  checkSerial();
-});
+document.getElementById('date').addEventListener('change', refreshCount);
 
 // ---------- الموقع ----------
 function getLocation() {
@@ -790,11 +820,11 @@ function showDoneView(data, res) {
   showScreen('done');
 }
 
+// تصفير الحقول بعد الحفظ، والشيفت والإدارة بيفضلوا محفوظين
 function resetAppointmentFields() {
-  ['serial','notes'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('regionCode').value = '';
+  ['serial','notes','regionCode'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('serialWarn').textContent = '';
-  document.querySelectorAll('input[name="shift"], input[name="department"], input[name="status"], input[name="reason"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="status"], input[name="reason"]').forEach(r => r.checked = false);
   document.querySelectorAll('input[name="att"]').forEach(c => c.checked = false);
   document.querySelectorAll('input[name="product"]').forEach(function(c) {
     c.checked = false;
@@ -804,6 +834,7 @@ function resetAppointmentFields() {
       setQty(key, 1);
     }
   });
+  applyRememberedChoices();
   updateStatusSections();
   setNow();
   showMsg('', true);
@@ -834,10 +865,38 @@ function loadMyList(date) {
     });
 }
 
+// تجميع المنتجات: الكارت والزيادة بالعدد، والباقي بيتحسب مرة لكل ميعاد
+function summarizeProducts(items) {
+  const totals = {};
+  items.forEach(function(it) {
+    String(it.product || '').split(' - ').forEach(function(part) {
+      const m = part.trim().match(/^(.+?)(?: × (\d+))?$/);
+      if (!m || !m[1]) return;
+      const label = m[1].trim();
+      totals[label] = (totals[label] || 0) + (parseInt(m[2] || '1', 10) || 1);
+    });
+  });
+  return totals;
+}
+
+function renderProductSummary(items) {
+  const box = document.getElementById('prodSummary');
+  box.innerHTML = '';
+  const totals = summarizeProducts(items);
+  Object.keys(totals).forEach(function(label) {
+    const chip = document.createElement('span');
+    chip.className = 'pchip';
+    chip.textContent = label + ': ' + totals[label];
+    box.appendChild(chip);
+  });
+}
+
 function renderList(items, date, res) {
   document.getElementById('listDate').textContent = fmtDate(date);
   document.getElementById('listName').textContent = session.name;
   document.getElementById('listCode').textContent = 'الكود: ' + session.code;
+
+  renderProductSummary(items);
 
   const box = document.getElementById('listItems');
   box.innerHTML = '';
@@ -951,8 +1010,6 @@ async function sendAppointment() {
   const btn = document.getElementById('btn');
   const data = buildData();
 
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch (e) {}
-
   btn.disabled = true;
 
   const stopLoc = loaderBegin('جاري تحديد الموقع');
@@ -964,7 +1021,6 @@ async function sendAppointment() {
   try {
     const res = await runnerCall('save', { payload: JSON.stringify(data) }, 25000);
     if (res.ok) {
-      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
       showDoneView(data, res);
     } else {
       showMsg(res.error || 'خطأ في الحفظ', false);
@@ -975,10 +1031,6 @@ async function sendAppointment() {
     btn.disabled = false;
     sending = false;
   }
-}
-
-if (screen.orientation && screen.orientation.lock) {
-  screen.orientation.lock('portrait').catch(function() {});
 }
 </script>
 </body>
