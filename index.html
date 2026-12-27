@@ -23,7 +23,6 @@
   input, select, textarea { width: 100%; padding: 12px; margin-top: 6px; font-size: 16px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FFFFFF; font-family: inherit; }
   input[readonly] { background: #F3F6FA; color: #003366; font-weight: bold; }
 
-  /* إخفاء أسهم حقول الأرقام */
   input[type=number]::-webkit-inner-spin-button,
   input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type=number] { -moz-appearance: textfield; }
@@ -47,31 +46,18 @@
   .checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
   .checks input[type=checkbox] { width: 20px; height: 20px; margin: 0; padding: 0; }
 
-  #reasonOpts label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    width: 100%;
-    margin: 0;
-    font-weight: normal;
-    color: #0B2545;
-    font-size: 15px;
-    cursor: pointer;
-  }
+  #reasonOpts label { display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
+  #reasonOpts input[type="radio"] { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; padding: 0; }
 
-  #reasonOpts input[type="radio"] {
-    flex: 0 0 20px;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    padding: 0;
-  }
-
-  .prodrow { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-  .prodrow label { flex: 1; display: flex; align-items: center; gap: 10px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
+  .prodrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+  .prodrow label { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
   .prodrow input[type=checkbox] { width: 20px; height: 20px; margin: 0; padding: 0; }
-  .prodrow .qty { width: 70px; padding: 8px; margin: 0; text-align: center; font-size: 15px; }
+
+  .stepper { display: none; align-items: center; gap: 8px; }
+  .stepper.show { display: flex; }
+  .stepper button { width: 36px; height: 36px; border: 1px solid #003366; border-radius: 8px; background: #FFFFFF; color: #003366; font-size: 20px; font-weight: bold; line-height: 1; cursor: pointer; padding: 0; }
+  .stepper button:disabled { opacity: .4; }
+  .stepper .stepval { min-width: 28px; text-align: center; font-weight: bold; color: #003366; font-size: 16px; }
 
   .linkbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 13px; cursor: pointer; }
   .reviewbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #FFFFFF; border: 1px solid #003366; border-radius: 8px; color: #003366; font-size: 13px; font-weight: bold; cursor: pointer; }
@@ -93,6 +79,11 @@
   button.submit { width: 100%; min-height: 54px; padding: 14px; background: #003366; color: #fff; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
   button.submit:disabled { background: #8A9BB0; }
   button.ghost { width: 100%; min-height: 54px; padding: 14px; margin-top: 14px; background: #FFFFFF; color: #003366; border: 1px solid #003366; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+
+  #loader { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: none; background: #FFFFFF; box-shadow: 0 2px 10px rgba(0,0,0,.12); padding: 0 0 6px 0; }
+  #loader .ltext { padding: 8px 12px 4px 12px; font-size: 13px; font-weight: bold; color: #003366; text-align: center; }
+  #loader .lbar { height: 4px; background: linear-gradient(90deg, #1F78D1, #f48220, #1F78D1); background-size: 200% 100%; animation: lslide 1s linear infinite; }
+  @keyframes lslide { 0% { background-position: 0 0; } 100% { background-position: 200% 0; } }
 
   .toast { position: fixed; top: 12px; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; padding: 12px 14px; border-radius: 10px; font-weight: bold; font-size: 15px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.15); z-index: 20; display: none; }
   .toast.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #1e8449; }
@@ -133,23 +124,16 @@
   @media (orientation: landscape) and (max-width: 900px) {
     body::before {
       content: "يرجى تدوير الهاتف للوضع الرأسي";
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #042A52;
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: bold;
-      padding: 24px;
-      text-align: center;
+      position: fixed; inset: 0; z-index: 9999;
+      background: #042A52; color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: bold; padding: 24px; text-align: center;
     }
   }
 </style>
 </head>
 <body>
+<div id="loader"><div class="ltext" id="loaderText"></div><div class="lbar"></div></div>
 <div class="toast" id="toast"></div>
 
 <div class="wrap">
@@ -222,8 +206,8 @@
             <input id="serial" type="number" inputmode="numeric" pattern="[0-9]*" data-group>
           </div>
           <div class="col-1">
-            <label class="title">كود المنطقة</label>
-            <input id="regionCode" type="number" inputmode="numeric" pattern="[0-9]*">
+            <label class="title">كود المنطقة *</label>
+            <input id="regionCode" type="number" inputmode="numeric" pattern="[0-9]*" data-group>
           </div>
         </div>
         <div class="warn" id="serialWarn"></div>
@@ -232,11 +216,19 @@
         <div class="checks" id="productsBox">
           <div class="prodrow">
             <label><input type="checkbox" name="product" data-key="card" value="كارت مشتريات">كارت مشتريات</label>
-            <input type="number" class="qty" id="qty_card" min="1" max="50" value="1" inputmode="numeric" disabled>
+            <div class="stepper" id="step_card">
+              <button type="button" class="stepbtn" data-key="card" data-d="1">+</button>
+              <span class="stepval" id="val_card">1</span>
+              <button type="button" class="stepbtn" data-key="card" data-d="-1">−</button>
+            </div>
           </div>
           <div class="prodrow">
             <label><input type="checkbox" name="product" data-key="limit" value="زيادة حد ائتماني">زيادة حد ائتماني</label>
-            <input type="number" class="qty" id="qty_limit" min="1" max="50" value="1" inputmode="numeric" disabled>
+            <div class="stepper" id="step_limit">
+              <button type="button" class="stepbtn" data-key="limit" data-d="1">+</button>
+              <span class="stepval" id="val_limit">1</span>
+              <button type="button" class="stepbtn" data-key="limit" data-d="-1">−</button>
+            </div>
           </div>
           <div class="prodrow">
             <label><input type="checkbox" name="product" data-key="loan" value="قرض شخصي">قرض شخصي</label>
@@ -246,6 +238,9 @@
           </div>
           <div class="prodrow">
             <label><input type="checkbox" name="product" data-key="rod" value="ROD">ROD</label>
+          </div>
+          <div class="prodrow">
+            <label><input type="checkbox" name="product" data-key="kyc" value="KYC">KYC</label>
           </div>
           <div class="prodrow">
             <label><input type="checkbox" name="product" data-key="docs" value="مستندات أخرى">مستندات أخرى</label>
@@ -340,12 +335,55 @@ const REASONS = {
 
 const QTY_KEYS = ['card', 'limit'];
 const SESSION_KEY = 'cib_runner_session';
+const LAST_CODE_KEY = 'cib_last_code';
 const DRAFT_KEY = 'cib_draft_appt';
 const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة أخري - قمت بإدخال نفس السيريال من قبل';
 const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
 
+const ACTION_LABELS = {
+  login: 'جاري الدخول',
+  day: 'جاري تحميل المواعيد',
+  checkserial: 'جاري التحقق من السيريال',
+  save: 'جاري حفظ الميعاد',
+  editmine: 'جاري حفظ التعديل',
+  deletemine: 'جاري الحذف'
+};
+
 let session = null;
 
+// ---------- شريط التحميل ----------
+let loaderCount = 0;
+let loaderTimer = null;
+let loaderStart = 0;
+let loaderLabel = '';
+
+function renderLoader() {
+  const secs = Math.floor((Date.now() - loaderStart) / 1000);
+  document.getElementById('loaderText').textContent = loaderLabel + ' (' + secs + ' ث)';
+}
+
+function loaderBegin(label) {
+  if (loaderCount === 0) {
+    loaderStart = Date.now();
+    document.getElementById('loader').style.display = 'block';
+    loaderTimer = setInterval(renderLoader, 500);
+  }
+  loaderCount++;
+  loaderLabel = label;
+  renderLoader();
+  let done = false;
+  return function() {
+    if (done) return;
+    done = true;
+    loaderCount = Math.max(0, loaderCount - 1);
+    if (loaderCount === 0) {
+      clearInterval(loaderTimer);
+      document.getElementById('loader').style.display = 'none';
+    }
+  };
+}
+
+// ---------- الاتصال بالسيرفر ----------
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, function(m) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
@@ -382,9 +420,11 @@ function jsonp(params, timeoutMs) {
 
 function runnerCall(action, extra, timeoutMs) {
   const params = Object.assign({ action: action, code: session.code, pin: session.pin }, extra || {});
-  return jsonp(params, timeoutMs);
+  const stop = loaderBegin(ACTION_LABELS[action] || 'جاري التحميل');
+  return jsonp(params, timeoutMs).finally(stop);
 }
 
+// ---------- أدوات ----------
 function setNow() {
   const d = new Date();
   const pad = n => String(n).padStart(2, '0');
@@ -428,6 +468,7 @@ function showScreen(name) {
   window.scrollTo(0, 0);
 }
 
+// ---------- تسجيل الدخول ----------
 document.getElementById('loginCode').addEventListener('input', function() {
   const clean = String(this.value || '').replace(/[^0-9]/g, '');
   if (this.value !== clean) this.value = clean;
@@ -438,12 +479,12 @@ document.getElementById('loginBtn').addEventListener('click', function() {
   const pin = document.getElementById('loginPin').value.trim();
   document.getElementById('loginCode').value = code;
   if (!code || !pin) { showMsg('اكتب كود المندوب (أرقام فقط) وكلمة السر', false); return; }
-  showMsg('جاري الدخول...', true);
-  jsonp({ action: 'login', code: code, pin: pin }, 15000)
+  runnerCallLogin(code, pin)
     .then(function(res) {
       if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
       session = { code: code, pin: pin, name: res.name };
       saveSession(session);
+      try { localStorage.setItem(LAST_CODE_KEY, code); } catch (e) {}
       showMsg('', true);
       openForm();
     })
@@ -452,6 +493,11 @@ document.getElementById('loginBtn').addEventListener('click', function() {
     });
 });
 
+function runnerCallLogin(code, pin) {
+  const stop = loaderBegin(ACTION_LABELS.login);
+  return jsonp({ action: 'login', code: code, pin: pin }, 15000).finally(stop);
+}
+
 function openForm() {
   document.getElementById('runnerCode').value = session.code;
   document.getElementById('runnerName').value = session.name || '';
@@ -459,27 +505,31 @@ function openForm() {
   refreshCount();
 }
 
+// الخروج: بيمسح الجلسة والباسورد، لكن كود المندوب بيفضل في خانة الدخول
 function logout() {
   try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   session = null;
-  document.getElementById('loginCode').value = '';
+  document.getElementById('loginCode').value = getLastCode();
   document.getElementById('loginPin').value = '';
   showScreen('login');
 }
 
+function getLastCode() {
+  try { return localStorage.getItem(LAST_CODE_KEY) || ''; } catch (e) { return ''; }
+}
+
 document.getElementById('logoutBtn').addEventListener('click', logout);
 
-(function autoLogin() {
+(function init() {
+  document.getElementById('loginCode').value = getLastCode();
   const saved = loadSession();
   if (!saved || !saved.code || !saved.pin) {
     showScreen('login');
     return;
   }
-  // الدخول فوراً بالبيانات المحفوظة لتفادي طلب تسجيل الدخول عند ضعف الشبكة داخل التطبيق
+  // دخول فوري بالبيانات المحفوظة، والتحقق في الخلفية
   session = { code: String(saved.code), pin: String(saved.pin), name: saved.name || '' };
   openForm();
-
-  // التحقق في الخلفية: لا يتم مسح الجلسة إلا إذا رفض السيرفر البيانات صراحةً
   jsonp({ action: 'login', code: session.code, pin: session.pin }, 15000)
     .then(function(res) {
       if (res && res.ok) {
@@ -491,11 +541,10 @@ document.getElementById('logoutBtn').addEventListener('click', logout);
         showMsg(res.error, false);
       }
     })
-    .catch(function() {
-      // في حالة انقطاع الشبكة أو بطئها: نبقي المندوب مسجل دخول
-    });
+    .catch(function() {});
 })();
 
+// ---------- الشيفت والإدارة والحالة ----------
 function updateStatusSections() {
   const status = getRadio('status');
   document.getElementById('attSection').style.display = (status === 'وقع') ? 'block' : 'none';
@@ -528,26 +577,35 @@ document.getElementById('statusGrid').addEventListener('click', function() {
   setTimeout(updateStatusSections, 0);
 });
 
+// ---------- المنتجات والعدد (+ و −) ----------
+function getQty(key) {
+  return parseInt(document.getElementById('val_' + key).textContent, 10) || 1;
+}
+
+function setQty(key, n) {
+  document.getElementById('val_' + key).textContent = Math.min(50, Math.max(1, n));
+}
+
 document.querySelectorAll('input[name="product"]').forEach(function(cb) {
   cb.addEventListener('change', function() {
     const key = cb.dataset.key;
     if (QTY_KEYS.indexOf(key) !== -1) {
-      const q = document.getElementById('qty_' + key);
-      q.disabled = !cb.checked;
-      if (!cb.checked) q.value = 1;
+      const box = document.getElementById('step_' + key);
+      box.classList.toggle('show', cb.checked);
+      if (!cb.checked) setQty(key, 1);
     }
     document.getElementById('productsBox').classList.remove('invalid');
   });
 });
 
-['qty_card', 'qty_limit'].forEach(function(id) {
-  document.getElementById(id).addEventListener('input', function() {
-    this.value = this.value.replace(/[^0-9]/g, '');
-    if (this.value === '' || parseInt(this.value, 10) < 1) this.value = '1';
-    if (parseInt(this.value, 10) > 50) this.value = '50';
+document.querySelectorAll('.stepbtn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    const key = btn.dataset.key;
+    setQty(key, getQty(key) + parseInt(btn.dataset.d, 10));
   });
 });
 
+// ---------- تحقق الحقول ----------
 document.addEventListener('input', function(e) {
   if (e.target.classList) e.target.classList.remove('invalid');
 });
@@ -556,7 +614,6 @@ document.addEventListener('change', function(e) {
   if (g) g.classList.remove('invalid');
 });
 
-// كود المنطقة اختياري: أرقام بس
 document.getElementById('regionCode').addEventListener('input', function() {
   const clean = String(this.value || '').replace(/[^0-9]/g, '');
   if (this.value !== clean) this.value = clean;
@@ -569,7 +626,7 @@ function refreshCount() {
   if (!date) { box.innerHTML = ''; return; }
   const token = session.code + '|' + date;
   box.dataset.token = token;
-  runnerCall('count', { date: date }, 15000)
+  runnerCall('day', { date: date }, 15000)
     .then(function(res) {
       if (box.dataset.token !== token) return;
       box.innerHTML =
@@ -600,7 +657,7 @@ document.getElementById('serial').addEventListener('input', function() {
   if (this.value !== clean) this.value = clean;
   clearTimeout(serialTimer);
   if (!this.value) { document.getElementById('serialWarn').textContent = ''; return; }
-  serialTimer = setTimeout(checkSerial, 500);
+  serialTimer = setTimeout(checkSerial, 700);
 });
 
 document.getElementById('date').addEventListener('change', function() {
@@ -608,17 +665,19 @@ document.getElementById('date').addEventListener('change', function() {
   checkSerial();
 });
 
+// ---------- الموقع ----------
 function getLocation() {
   return new Promise(function(resolve) {
     if (!navigator.geolocation) return resolve(null);
     navigator.geolocation.getCurrentPosition(
       function(p) { resolve({ lat: p.coords.latitude, lng: p.coords.longitude }); },
       function() { resolve(null); },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 600000 }
     );
   });
 }
 
+// ---------- التحقق من الفورم ----------
 function markBad(el, firstBad) {
   el.classList.add('invalid');
   if (!firstBad.el) firstBad.el = el;
@@ -632,6 +691,7 @@ function validateForm() {
   if (!getRadio('shift')) { markBad(document.getElementById('shiftGroup'), firstBad); message = message || 'من فضلك اختار الشيفت'; }
   if (!getRadio('department')) { markBad(document.getElementById('deptGroup'), firstBad); message = message || 'من فضلك اختار الإدارة'; }
   if (!v('serial')) { markBad(document.getElementById('serial'), firstBad); message = message || 'من فضلك اكتب سيريال الميعاد'; }
+  if (!v('regionCode')) { markBad(document.getElementById('regionCode'), firstBad); message = message || 'من فضلك اكتب كود المنطقة'; }
 
   const status = getRadio('status');
   if (!status) {
@@ -653,15 +713,13 @@ function validateForm() {
   return true;
 }
 
+// ---------- تجميع البيانات ----------
 function getProducts() {
   const labels = [];
   const counts = {};
   document.querySelectorAll('input[name="product"]:checked').forEach(function(cb) {
     const key = cb.dataset.key;
-    let qty = 1;
-    if (QTY_KEYS.indexOf(key) !== -1) {
-      qty = Math.max(1, parseInt(document.getElementById('qty_' + key).value, 10) || 1);
-    }
+    const qty = QTY_KEYS.indexOf(key) !== -1 ? getQty(key) : 1;
     counts[key] = qty;
     labels.push(cb.value + (qty > 1 ? ' × ' + qty : ''));
   });
@@ -683,6 +741,7 @@ function buildData() {
       loan: prods.counts.loan ? 1 : 0,
       cheque: prods.counts.cheque ? 1 : 0,
       rod: prods.counts.rod ? 1 : 0,
+      kyc: prods.counts.kyc ? 1 : 0,
       docs: prods.counts.docs ? 1 : 0
     },
     status: status, notes: v('notes'),
@@ -704,7 +763,7 @@ document.getElementById('btn').addEventListener('click', function() {
     line('المندوب', d.runnerName + ' (' + d.runnerCode + ')') +
     line('الإدارة', d.department) +
     line('السيريال', d.serial) +
-    line('كود المنطقة', d.regionCode || '-') +
+    line('كود المنطقة', d.regionCode) +
     line('المنتجات', d.productTypes || '-') +
     line('الحالة', d.status) +
     (d.attachments ? line('المرفقات', d.attachments) : '') +
@@ -732,6 +791,7 @@ function showDoneView(data, res) {
 
 function resetAppointmentFields() {
   ['serial','notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('regionCode').value = '';
   document.getElementById('serialWarn').textContent = '';
   document.querySelectorAll('input[name="shift"], input[name="department"], input[name="status"], input[name="reason"]').forEach(r => r.checked = false);
   document.querySelectorAll('input[name="att"]').forEach(c => c.checked = false);
@@ -739,8 +799,8 @@ function resetAppointmentFields() {
     c.checked = false;
     const key = c.dataset.key;
     if (QTY_KEYS.indexOf(key) !== -1) {
-      document.getElementById('qty_' + key).value = 1;
-      document.getElementById('qty_' + key).disabled = true;
+      document.getElementById('step_' + key).classList.remove('show');
+      setQty(key, 1);
     }
   });
   updateStatusSections();
@@ -756,45 +816,38 @@ document.getElementById('newBtn').addEventListener('click', function() {
 
 document.getElementById('exitBtn').addEventListener('click', logout);
 
+// ---------- مراجعة المواعيد ----------
 document.getElementById('reviewBtn').addEventListener('click', function() {
   const date = v('date');
   if (!date) { showMsg('اختار تاريخ الميعاد الأول', false); return; }
-  const btn = this;
-  btn.disabled = true;
-  showMsg('جاري التحميل...', true);
-  loadMyList(date).finally(function() {
-    btn.disabled = false;
-  });
+  loadMyList(date);
 });
 
 function loadMyList(date) {
-  return runnerCall('list', { date: date }, 15000)
+  return runnerCall('day', { date: date }, 15000)
     .then(function(res) {
-      showMsg('', true);
-      renderList(res.items || [], date);
+      renderList(res.items || [], date, res);
     })
     .catch(function() {
       showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
     });
 }
 
-function renderList(items, date) {
+function renderList(items, date, res) {
   document.getElementById('listDate').textContent = fmtDate(date);
   document.getElementById('listName').textContent = session.name;
   document.getElementById('listCode').textContent = 'الكود: ' + session.code;
 
-  let ok = 0;
   const box = document.getElementById('listItems');
   box.innerHTML = '';
   items.forEach(function(it) {
-    if (it.status === 'وقع') ok++;
     box.appendChild(buildMyItem(date, it));
   });
   if (items.length === 0) {
     box.innerHTML = '<div class="empty">مفيش مواعيد مسجلة في اليوم ده</div>';
   }
-  document.getElementById('listOk').textContent = 'OK = ' + ok;
-  document.getElementById('listNotOk').textContent = 'Not OK = ' + (items.length - ok);
+  document.getElementById('listOk').textContent = 'OK = ' + (res.ok || 0);
+  document.getElementById('listNotOk').textContent = 'Not OK = ' + (res.notOk || 0);
 
   showScreen('list');
 }
@@ -851,7 +904,6 @@ function buildMyItem(date, it) {
 
   function saveEdit() {
     setBusy(true);
-    showMsg('جاري الحفظ...', true);
     runnerCall('editmine', { date: date, serial: it.serial, status: statusSel.value, shift: shiftSel.value }, 20000)
       .then(function(res) {
         if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
@@ -872,7 +924,6 @@ function buildMyItem(date, it) {
   del.addEventListener('click', function() {
     if (!confirm('متأكد إنك عايز تحذف السيريال ' + it.serial + '؟')) return;
     setBusy(true);
-    showMsg('جاري الحذف...', true);
     runnerCall('deletemine', { date: date, serial: it.serial }, 20000)
       .then(function(res) {
         if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
@@ -891,6 +942,7 @@ document.getElementById('backBtn').addEventListener('click', function() {
   showScreen('form');
 });
 
+// ---------- حفظ الميعاد ----------
 let sending = false;
 async function sendAppointment() {
   if (sending) return;
@@ -901,9 +953,10 @@ async function sendAppointment() {
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch (e) {}
 
   btn.disabled = true;
-  showMsg('جاري الحفظ...', true);
 
+  const stopLoc = loaderBegin('جاري تحديد الموقع');
   const loc = await getLocation();
+  stopLoc();
   data.lat = loc ? loc.lat : '';
   data.lng = loc ? loc.lng : '';
 
