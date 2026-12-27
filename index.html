@@ -58,6 +58,9 @@
   .stepper button { width: 36px; height: 36px; border: 1px solid #003366; border-radius: 8px; background: #FFFFFF; color: #003366; font-size: 20px; font-weight: bold; line-height: 1; cursor: pointer; padding: 0; }
   .stepper .stepval { min-width: 28px; text-align: center; font-weight: bold; color: #003366; font-size: 16px; }
 
+  .remember { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: #003366; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .remember input { width: 20px; height: 20px; margin: 0; padding: 0; }
+
   .linkbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 13px; cursor: pointer; }
   .reviewbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #FFFFFF; border: 1px solid #003366; border-radius: 8px; color: #003366; font-size: 13px; font-weight: bold; cursor: pointer; }
   .smallrow { display: flex; gap: 8px; align-items: center; justify-content: flex-start; margin-top: 4px; }
@@ -142,6 +145,7 @@
       <input id="loginCode" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
       <label class="title">كلمة السر</label>
       <input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password">
+      <label class="remember"><input type="checkbox" id="rememberMe" checked> تذكرني على الجهاز</label>
       <button type="button" class="submit" id="loginBtn" style="width:100%;min-height:54px;margin-top:20px;padding:14px;background:#003366;color:#fff;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer;">دخول</button>
     </div>
 
@@ -332,6 +336,7 @@ const REASONS = {
 
 const QTY_KEYS = ['card', 'limit'];
 const SESSION_KEY = 'cib_runner_session';
+const REMEMBER_KEY = 'cib_remember';
 const LAST_CODE_KEY = 'cib_last_code';
 const LAST_PIN_KEY = 'cib_last_pin';
 const LAST_SHIFT_KEY = 'cib_last_shift';
@@ -366,6 +371,9 @@ function loadSession() {
 }
 function saveSession(obj) {
   storeSet(SESSION_KEY, JSON.stringify(obj));
+}
+function isRemembered() {
+  return storeGet(REMEMBER_KEY) !== '0';
 }
 
 // ---------- شريط التحميل ----------
@@ -483,6 +491,11 @@ document.getElementById('loginCode').addEventListener('input', function() {
   if (this.value !== clean) this.value = clean;
 });
 
+document.getElementById('rememberMe').addEventListener('change', function() {
+  storeSet(REMEMBER_KEY, this.checked ? '1' : '0');
+  if (!this.checked) storeDel(LAST_PIN_KEY);
+});
+
 document.getElementById('loginBtn').addEventListener('click', function() {
   const code = String(document.getElementById('loginCode').value || '').replace(/[^0-9]/g, '').trim();
   const pin = document.getElementById('loginPin').value.trim();
@@ -493,9 +506,16 @@ document.getElementById('loginBtn').addEventListener('click', function() {
     .then(function(res) {
       if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
       session = { code: code, pin: pin, name: res.name, verifiedAt: Date.now() };
-      saveSession(session);
+      const remember = document.getElementById('rememberMe').checked;
+      storeSet(REMEMBER_KEY, remember ? '1' : '0');
       storeSet(LAST_CODE_KEY, code);
-      storeSet(LAST_PIN_KEY, pin);
+      if (remember) {
+        saveSession(session);
+        storeSet(LAST_PIN_KEY, pin);
+      } else {
+        storeDel(SESSION_KEY);
+        storeDel(LAST_PIN_KEY);
+      }
       showMsg('', true);
       openForm();
     })
@@ -513,12 +533,13 @@ function openForm() {
   refreshCount();
 }
 
-// الخروج: بيقفل الجلسة، وكود المندوب والباسورد بيفضلوا في خانات الدخول
+// الخروج: بيقفل الجلسة، والكود بيفضل في الخانة، والباسورد بيتمسح لو مش متذكّر
 function logout() {
   storeDel(SESSION_KEY);
   session = null;
   document.getElementById('loginCode').value = storeGet(LAST_CODE_KEY);
-  document.getElementById('loginPin').value = storeGet(LAST_PIN_KEY);
+  document.getElementById('loginPin').value = isRemembered() ? storeGet(LAST_PIN_KEY) : '';
+  document.getElementById('rememberMe').checked = isRemembered();
   showScreen('login');
 }
 
@@ -526,9 +547,11 @@ document.getElementById('logoutBtn').addEventListener('click', logout);
 
 (function init() {
   document.getElementById('loginCode').value = storeGet(LAST_CODE_KEY);
-  document.getElementById('loginPin').value = storeGet(LAST_PIN_KEY);
+  document.getElementById('rememberMe').checked = isRemembered();
+  document.getElementById('loginPin').value = isRemembered() ? storeGet(LAST_PIN_KEY) : '';
+
   const saved = loadSession();
-  if (!saved || !saved.code || !saved.pin) {
+  if (!isRemembered() || !saved || !saved.code || !saved.pin) {
     showScreen('login');
     return;
   }
@@ -669,7 +692,7 @@ function refreshCount() {
     .catch(function() {});
 }
 
-// ---------- التحقق من السيريال (مكان واحد: عند الكتابة) ----------
+// ---------- التحقق من السيريال ----------
 function checkSerial() {
   if (!session) return;
   const val = v('serial');
@@ -865,7 +888,6 @@ function loadMyList(date) {
     });
 }
 
-// تجميع المنتجات: الكارت والزيادة بالعدد، والباقي بيتحسب مرة لكل ميعاد
 function summarizeProducts(items) {
   const totals = {};
   items.forEach(function(it) {
