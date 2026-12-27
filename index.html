@@ -69,7 +69,8 @@
   .info b { color: #003366; font-size: 16px; }
   .info .split { margin-top: 6px; color: #003366; font-weight: bold; }
 
-  .daysum { margin: 14px 0 0 0; padding: 10px 12px; background: #003366; color: #FFFFFF; border-radius: 10px; font-size: 14px; text-align: center; font-weight: bold; }
+  .daysum { margin: 14px 0 0 0; padding: 12px; background: #003366; color: #FFFFFF; border-radius: 10px; font-size: 14px; text-align: center; font-weight: bold; line-height: 1.7; }
+  .daysum .shift-breakdown { margin-top: 6px; font-size: 13px; font-weight: normal; color: #E8F1FB; }
 
   .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; }
 
@@ -360,6 +361,8 @@ const ACTION_LABELS = {
 };
 
 let session = null;
+let latestDayItems = [];
+let latestDayTotals = { total: 0, ok: 0, notOk: 0 };
 
 function storeGet(key) {
   try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
@@ -505,6 +508,9 @@ document.getElementById('rememberMe').addEventListener('change', function() {
 
 function doLogin(code, pin, fromUrl) {
   const stop = loaderBegin(ACTION_LABELS.login);
+  const loginBtn = document.getElementById('loginBtn');
+  if (loginBtn) loginBtn.disabled = true;
+
   return jsonp({ action: 'login', code: code, pin: pin }, 15000)
     .then(function(res) {
       if (!res.ok) {
@@ -520,20 +526,29 @@ function doLogin(code, pin, fromUrl) {
       if (remember) {
         saveSession(session);
         storeSet(LAST_PIN_KEY, pin);
-        if (!fromUrl) sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
       } else {
         storeDel(SESSION_KEY);
         storeDel(LAST_PIN_KEY);
-        sendToApp('cibapp://clear');
       }
+
+      document.getElementById('loginView').style.display = 'none';
       showMsg('', true);
       openForm();
+
+      if (remember && !fromUrl) {
+        sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
+      } else if (!remember) {
+        sendToApp('cibapp://clear');
+      }
     })
     .catch(function() {
       showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
       showScreen('login');
     })
-    .finally(stop);
+    .finally(function() {
+      if (loginBtn) loginBtn.disabled = false;
+      stop();
+    });
 }
 
 document.getElementById('loginBtn').addEventListener('click', function() {
@@ -549,6 +564,7 @@ function openForm() {
   document.getElementById('runnerName').value = session.name || '';
   applyRememberedChoices();
   showScreen('form');
+  renderShiftSummary();
   refreshCount();
 }
 
@@ -556,6 +572,8 @@ function logout() {
   storeDel(SESSION_KEY);
   storeDel(LAST_PIN_KEY);
   session = null;
+  latestDayItems = [];
+  latestDayTotals = { total: 0, ok: 0, notOk: 0 };
   sendToApp('cibapp://clear');
   document.getElementById('loginCode').value = storeGet(LAST_CODE_KEY);
   document.getElementById('loginPin').value = '';
@@ -614,7 +632,10 @@ function applyRememberedChoices() {
 }
 
 document.querySelectorAll('input[name="shift"]').forEach(function(r) {
-  r.addEventListener('change', function() { storeSet(LAST_SHIFT_KEY, r.value); });
+  r.addEventListener('change', function() {
+    storeSet(LAST_SHIFT_KEY, r.value);
+    renderShiftSummary();
+  });
 });
 document.querySelectorAll('input[name="department"]').forEach(function(r) {
   r.addEventListener('change', function() { storeSet(LAST_DEPT_KEY, r.value); });
@@ -692,6 +713,74 @@ document.getElementById('regionCode').addEventListener('input', function() {
   if (this.value !== clean) this.value = clean;
 });
 
+function normalizeShift(raw) {
+  const s = String(raw || '').trim();
+  if (s.includes('صباح')) return 'صباحي';
+  if (s.includes('مسائ')) return 'مسائي';
+  return s;
+}
+
+function addProductCountsFromItem(target, it) {
+  const counts = it && it.productCounts;
+  if (counts && typeof counts === 'object') {
+    target.card += Number(counts.card || 0) || 0;
+    target.loan += Number(counts.loan || 0) || 0;
+    target.limit += Number(counts.limit || 0) || 0;
+    target.cheque += Number(counts.cheque || 0) || 0;
+    target.rod += Number(counts.rod || 0) || 0;
+    return;
+  }
+
+  const rawText = String((it && (it.product || it.productTypes)) || '');
+  if (!rawText) return;
+  rawText.split(' - ').forEach(function(part) {
+    const m = part.trim().match(/^(.+?)(?: × (\d+))?$/);
+    if (!m || !m[1]) return;
+    const label = m[1].trim().toLowerCase();
+    const qty = parseInt(m[2] || '1', 10) || 1;
+    if (label.includes('كارت')) target.card += qty;
+    else if (label.includes('قرض')) target.loan += qty;
+    else if (label.includes('زيادة حد') || label.includes('حد ائتماني')) target.limit += qty;
+    else if (label.includes('شيك')) target.cheque += qty;
+    else if (label.includes('rod')) target.rod += qty;
+  });
+}
+
+function renderShiftSummary() {
+  const sum = document.getElementById('daySummary');
+  if (!session || !v('date')) {
+    sum.style.display = 'none';
+    return;
+  }
+
+  const selectedShift = normalizeShift(getRadio('shift')) || 'صباحي';
+  const shiftItems = (latestDayItems || []).filter(function(it) {
+    return normalizeShift(it.shift) === selectedShift;
+  });
+
+  const prod = { card: 0, loan: 0, limit: 0, cheque: 0, rod: 0 };
+  let ok = 0;
+  let notOk = 0;
+
+  shiftItems.forEach(function(it) {
+    if (it.status === 'وقع') ok += 1;
+    else notOk += 1;
+    addProductCountsFromItem(prod, it);
+  });
+
+  sum.innerHTML =
+    'إجمالي مواعيد الشيفت (' + escapeHtml(selectedShift) + '): ' + shiftItems.length +
+    ' &nbsp;|&nbsp; OK: ' + ok + ' &nbsp;|&nbsp; Not OK: ' + notOk +
+    '<div class="shift-breakdown">' +
+      'كارت: ' + prod.card +
+      ' &nbsp;|&nbsp; قرض: ' + prod.loan +
+      ' &nbsp;|&nbsp; زيادة حد ائتماني: ' + prod.limit +
+      ' &nbsp;|&nbsp; شيكات: ' + prod.cheque +
+      ' &nbsp;|&nbsp; ROD: ' + prod.rod +
+    '</div>';
+  sum.style.display = 'block';
+}
+
 function refreshCount() {
   if (!session) return;
   const date = v('date');
@@ -703,11 +792,16 @@ function refreshCount() {
   runnerCall('day', { date: date }, 15000)
     .then(function(res) {
       if (box.dataset.token !== token) return;
+      latestDayItems = Array.isArray(res.items) ? res.items : [];
+      latestDayTotals = {
+        total: Number(res.total || 0) || 0,
+        ok: Number(res.ok || 0) || 0,
+        notOk: Number(res.notOk || 0) || 0
+      };
       box.innerHTML =
-        'عدد المواعيد التي تم إدخالها في يوم ' + fmtDate(date) + ' هو : <b>' + res.total + '</b>' +
-        '<div class="split">OK = ' + res.ok + ' &nbsp;,&nbsp; Not OK = ' + res.notOk + '</div>';
-      sum.textContent = 'إجمالي اليوم: ' + res.total + '  |  OK: ' + res.ok + '  |  Not OK: ' + res.notOk;
-      sum.style.display = 'block';
+        'عدد المواعيد التي تم إدخالها في يوم ' + fmtDate(date) + ' هو : <b>' + latestDayTotals.total + '</b>' +
+        '<div class="split">OK = ' + latestDayTotals.ok + ' &nbsp;,&nbsp; Not OK = ' + latestDayTotals.notOk + '</div>';
+      renderShiftSummary();
     })
     .catch(function() {});
 }
@@ -895,10 +989,11 @@ document.getElementById('reviewBtn').addEventListener('click', function() {
 function loadMyList(date) {
   return runnerCall('day', { date: date }, 15000)
     .then(function(res) {
-      renderList(res.items || [], date, res);
+      latestDayItems = Array.isArray(res.items) ? res.items : [];
+      renderList(latestDayItems, date, res);
     })
     .catch(function() {
-      showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+      showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false);
     });
 }
 
@@ -940,7 +1035,7 @@ function renderList(items, date, res) {
     box.appendChild(buildMyItem(date, it));
   });
   if (items.length === 0) {
-    box.innerHTML = '<div class="empty">مفيش مواعيد مسجلة في اليوم ده</div>';
+    box.innerHTML = '<div class="empty">لا يوجد مواعيد مسجلة في اليوم ده</div>';
   }
   document.getElementById('listOk').textContent = 'OK = ' + (res.ok || 0);
   document.getElementById('listNotOk').textContent = 'Not OK = ' + (res.notOk || 0);
@@ -1006,7 +1101,7 @@ function buildMyItem(date, it) {
         showMsg('تم التعديل ✓', true);
         return loadMyList(date);
       })
-      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); })
+      .catch(function() { showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false); })
       .finally(function() { setBusy(false); });
   }
 
@@ -1018,7 +1113,7 @@ function buildMyItem(date, it) {
   wrap.appendChild(edits);
 
   del.addEventListener('click', function() {
-    if (!confirm('متأكد إنك عايز تحذف السيريال ' + it.serial + '؟')) return;
+    if (!confirm('متأكد من حذف السيريال ' + it.serial + '؟')) return;
     setBusy(true);
     runnerCall('deletemine', { date: date, serial: it.serial }, 20000)
       .then(function(res) {
@@ -1026,7 +1121,7 @@ function buildMyItem(date, it) {
         showMsg('تم الحذف ✓', true);
         return loadMyList(date);
       })
-      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); })
+      .catch(function() { showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false); })
       .finally(function() { setBusy(false); });
   });
   wrap.appendChild(del);
@@ -1036,6 +1131,7 @@ function buildMyItem(date, it) {
 
 document.getElementById('backBtn').addEventListener('click', function() {
   showScreen('form');
+  renderShiftSummary();
 });
 
 let sending = false;
