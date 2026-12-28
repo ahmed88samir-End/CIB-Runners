@@ -1150,7 +1150,7 @@ function buildMyItem(date, it) {
         showMsg('تم الحذف ✓', true);
         return loadMyList(date);
       })
-      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); })
+      .catch(function() { showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false); })
       .finally(function() { setBusy(false); });
   });
   wrap.appendChild(del);
