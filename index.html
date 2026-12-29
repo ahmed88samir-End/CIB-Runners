@@ -30,6 +30,10 @@
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
 
+  .code-row { display: flex; gap: 8px; align-items: stretch; margin-top: 6px; }
+  .code-row input { flex: 3; min-width: 0; margin-top: 0; }
+  .code-row .logout-inline { flex: 1; min-width: 0; margin-top: 0; padding: 0 8px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+
   .row2 { display: flex; gap: 10px; align-items: flex-start; }
   .row2 .col-2 { flex: 2; min-width: 0; }
   .row2 .col-1 { flex: 1; min-width: 0; }
@@ -67,8 +71,7 @@
   .remember { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: #003366; font-size: 15px; font-weight: bold; cursor: pointer; }
   .remember input { width: 20px; height: 20px; margin: 0; padding: 0; }
 
-  .linkbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #F3F6FA; border: 1px solid #C9D3E0; border-radius: 8px; color: #003366; font-size: 13px; cursor: pointer; }
-  .reviewbtn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #FFFFFF; border: 1px solid #003366; border-radius: 8px; color: #003366; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .reviewbtn { display: inline-block; margin-top: 8px; padding: 8px 12px; background: #FFFFFF; border: 1px solid #003366; border-radius: 8px; color: #003366; font-size: 13px; font-weight: bold; cursor: pointer; }
   .smallrow { display: flex; gap: 8px; align-items: center; justify-content: flex-start; margin-top: 4px; }
 
   .info { margin-top: 10px; padding: 10px 12px; background: #F3F6FA; border-right: 4px solid #f48220; border-radius: 8px; color: #0B2545; font-size: 14px; }
@@ -148,9 +151,9 @@
   .item .strip.notok { background: #c0392b; }
   .item .strip.transfer { background: #8A9BB0; }
   .item .body { padding: 12px; }
-  .item .s { font-weight: bold; color: #003366; font-size: 15px; }
-  .item .p { color: #0B2545; font-size: 14px; margin-top: 4px; }
+  .item .s { font-weight: bold; color: #003366; font-size: 15px; direction: ltr; unicode-bidi: isolate; text-align: left; }
   .item .t { color: #6B7A90; font-size: 13px; margin-top: 4px; }
+  .item .p { color: #0B2545; font-size: 14px; margin-top: 4px; }
   .item .edits { display: flex; gap: 8px; margin-top: 8px; }
   .item .edits select { font-size: 14px; padding: 8px; margin-top: 0; }
   .item .del { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #c0392b; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
@@ -194,33 +197,33 @@
             <input id="time" readonly>
           </div>
         </div>
-
-        <label class="title">الشيفت *</label>
-        <div class="opts" id="shiftGroup" data-group>
-          <label class="opt"><input type="radio" name="shift" value="صباحي">صباحي</label>
-          <label class="opt"><input type="radio" name="shift" value="مسائي">مسائي</label>
-        </div>
       </section>
 
       <section class="sec">
         <div class="sec-title">بيانات المندوب</div>
         <label class="title">كود المندوب</label>
-        <input id="runnerCode" readonly>
-        <button type="button" class="linkbtn" id="logoutBtn">تسجيل خروج</button>
+        <div class="code-row">
+          <input id="runnerCode" readonly>
+          <button type="button" class="logout-inline" id="logoutBtn">تسجيل خروج</button>
+        </div>
 
         <label class="title">اسم المندوب</label>
         <input id="runnerName" readonly>
+
         <div class="smallrow">
           <button type="button" class="reviewbtn" id="reviewBtn">مراجعة المواعيد</button>
         </div>
         <div class="daysum" id="daySummary" style="display:none;"></div>
         <div class="info" id="runnerInfo" style="display:none;"></div>
-
         <div class="planbox" id="planBox" style="display:none;"></div>
       </section>
 
       <section class="sec">
-        <div class="sec-title">تفاصيل الميعاد</div>
+        <label class="title">الشيفت *</label>
+        <div class="opts" id="shiftGroup" data-group>
+          <label class="opt"><input type="radio" name="shift" value="صباحي">صباحي</label>
+          <label class="opt"><input type="radio" name="shift" value="مسائي">مسائي</label>
+        </div>
 
         <label class="title">الإدارة *</label>
         <div class="opts" id="deptGroup" data-group>
@@ -1187,16 +1190,16 @@ function buildMyItem(date, it) {
   s.textContent = (it.region ? it.region + ' - ' : '') + it.serial;
   body.appendChild(s);
 
+  const t = document.createElement('div');
+  t.className = 't';
+  t.textContent = 'الشيفت ' + (it.shift || '-') +
+    (it.status === TRANSFER_STATUS ? ' - محول إلى: ' + (it.transferTo || '-') : '');
+  body.appendChild(t);
+
   const p = document.createElement('div');
   p.className = 'p';
   p.textContent = (it.product || 'بدون نوع منتج');
   body.appendChild(p);
-
-  const t = document.createElement('div');
-  t.className = 't';
-  t.textContent = it.time + ' - الشيفت ' + it.shift +
-    (it.status === TRANSFER_STATUS ? ' - محول إلى: ' + (it.transferTo || '-') : '');
-  body.appendChild(t);
 
   if (it.status === TRANSFER_STATUS) {
     return wrap;
