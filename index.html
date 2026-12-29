@@ -42,6 +42,11 @@
   .status-grid .opt { flex: none; min-height: 50px; margin: 0; }
   .status-grid .opt-full { grid-column: 1 / -1; }
 
+  .transfer-btn { width: 100%; min-height: 46px; margin-top: 10px; padding: 10px; background: #FFFFFF; color: #003366; border: 2px dashed #003366; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .transfer-btn.on { background: #E8F1FB; border-style: solid; }
+  #transferSection { display: none; margin-top: 4px; }
+  #transferSection.show { display: block; }
+
   .checks { margin-top: 6px; padding: 6px 12px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FAFBFD; }
   .checks label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: normal; color: #0B2545; font-size: 15px; cursor: pointer; }
   .checks input[type=checkbox] { width: 20px; height: 20px; margin: 0; padding: 0; }
@@ -81,8 +86,7 @@
   .planbox .pstate.extra { background: #E8F1FB; color: #0B3C6F; }
   .planbox .noplan { color: #6B7A90; font-size: 14px; text-align: center; padding: 6px 0; }
 
-  .daysum { margin: 14px 0 0 0; padding: 12px; background: #003366; color: #FFFFFF; border-radius: 10px; font-size: 14px; text-align: center; font-weight: bold; line-height: 1.7; }
-  .daysum .shift-breakdown { margin-top: 6px; font-size: 13px; font-weight: normal; color: #E8F1FB; }
+  .daysum { margin: 12px 0 0 0; padding: 12px; background: #003366; color: #FFFFFF; border-radius: 10px; font-size: 14px; text-align: center; font-weight: bold; line-height: 1.7; }
 
   .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; }
 
@@ -131,7 +135,12 @@
   .lhead .lcode { font-size: 13px; color: #6B7A90; }
   .pchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .pchip { padding: 6px 10px; border-radius: 16px; background: #E8F1FB; color: #0B3C6F; font-size: 13px; font-weight: bold; }
-  .item { border: 1px solid #C9D3E0; border-radius: 10px; padding: 12px; margin-top: 10px; background: #FAFBFD; }
+  .item { border: 1px solid #C9D3E0; border-radius: 10px; margin-top: 10px; background: #FAFBFD; overflow: hidden; }
+  .item .strip { height: 6px; }
+  .item .strip.ok { background: #1e8449; }
+  .item .strip.notok { background: #c0392b; }
+  .item .strip.transfer { background: #8A9BB0; }
+  .item .body { padding: 12px; }
   .item .s { font-weight: bold; color: #003366; font-size: 15px; }
   .item .p { color: #0B2545; font-size: 14px; margin-top: 4px; }
   .item .t { color: #6B7A90; font-size: 13px; margin-top: 4px; }
@@ -197,7 +206,8 @@
         <div class="smallrow">
           <button type="button" class="reviewbtn" id="reviewBtn">مراجعة المواعيد</button>
         </div>
-        <div class="info" id="runnerInfo"></div>
+        <div class="daysum" id="daySummary" style="display:none;"></div>
+        <div class="info" id="runnerInfo" style="display:none;"></div>
 
         <div class="planbox" id="planBox" style="display:none;"></div>
       </section>
@@ -224,7 +234,7 @@
         </div>
         <div class="warn" id="serialWarn"></div>
 
-        <label class="title">نوع المنتج</label>
+        <label class="title">نوع المنتج *</label>
         <div class="checks" id="productsBox">
           <div class="prodrow">
             <label><input type="checkbox" name="product" data-key="card" value="كارت مشتريات">كارت مشتريات</label>
@@ -266,6 +276,12 @@
           <label class="opt"><input type="radio" name="status" value="لا يرد">لا يرد</label>
         </div>
 
+        <button type="button" class="transfer-btn" id="transferBtn">تحويل الميعاد</button>
+        <div id="transferSection">
+          <label class="title">محول الي (اسم المندوب) *</label>
+          <input id="transferTo" type="text" data-group>
+        </div>
+
         <div id="attSection" style="display:none;">
           <label class="title">المرفقات *</label>
           <div class="checks" id="attChecks" data-group>
@@ -289,8 +305,6 @@
         <div class="sec-title">ملاحظات</div>
         <textarea id="notes" rows="2"></textarea>
       </section>
-
-      <div class="daysum" id="daySummary" style="display:none;"></div>
     </div>
 
     <!-- مراجعة المواعيد -->
@@ -349,17 +363,8 @@ const REASONS = {
   'غير موجود': ['منطقة لا تزار', 'رفض التوقيع', 'العميل غير متاح اليوم بعلم السيلز', 'طلب التأجيل بعلم السيلز']
 };
 
-// أسماء المنتجات ثابتة: نفس الأسماء في الفورم والخطة والحساب
-const PLAN_PRODUCTS = [
-  { key: 'card', label: 'كارت مشتريات' },
-  { key: 'limit', label: 'زيادة حد ائتماني' },
-  { key: 'loan', label: 'قرض شخصي' },
-  { key: 'cheque', label: 'شيكات' },
-  { key: 'rod', label: 'ROD' },
-  { key: 'docs', label: 'مستندات أخرى / KYC' }
-];
-
 const QTY_KEYS = ['card', 'limit'];
+const TRANSFER_STATUS = 'محول';
 const SESSION_KEY = 'cib_runner_session';
 const REMEMBER_KEY = 'cib_remember';
 const LAST_CODE_KEY = 'cib_last_code';
@@ -369,6 +374,7 @@ const LAST_DEPT_KEY = 'cib_last_dept';
 const VERIFY_EVERY_MS = 60 * 60 * 1000;
 const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة أخري - قمت بإدخال نفس السيريال من قبل';
 const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
+const MSG_NO_LOCATION = 'لا يمكن تسجيل الميعاد بدون صلاحية الموقع';
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const IS_APP = URL_PARAMS.get('app') === '1';
@@ -653,6 +659,7 @@ document.querySelectorAll('input[name="shift"]').forEach(function(r) {
   r.addEventListener('change', function() {
     storeSet(LAST_SHIFT_KEY, r.value);
     loadPlan();
+    renderShiftSummary();
   });
 });
 document.querySelectorAll('input[name="department"]').forEach(function(r) {
@@ -660,6 +667,15 @@ document.querySelectorAll('input[name="department"]').forEach(function(r) {
 });
 
 // ---------- كارت الخطة ----------
+const PLAN_PRODUCTS = [
+  { key: 'card', label: 'كارت مشتريات' },
+  { key: 'limit', label: 'زيادة حد ائتماني' },
+  { key: 'loan', label: 'قرض شخصي' },
+  { key: 'cheque', label: 'شيكات' },
+  { key: 'rod', label: 'ROD' },
+  { key: 'docs', label: 'مستندات أخرى / KYC' }
+];
+
 function planStateHtml(target, done) {
   const diff = target - done;
   if (diff > 0) return '<span class="pstate pending">باقي ' + diff + '</span>';
@@ -710,6 +726,7 @@ function loadPlan() {
     .catch(function() {});
 }
 
+// ---------- الحالة والتحويل ----------
 function updateStatusSections() {
   const status = getRadio('status');
   document.getElementById('attSection').style.display = (status === 'وقع') ? 'block' : 'none';
@@ -740,6 +757,14 @@ function updateStatusSections() {
 document.getElementById('statusGrid').addEventListener('change', updateStatusSections);
 document.getElementById('statusGrid').addEventListener('click', function() {
   setTimeout(updateStatusSections, 0);
+});
+
+let transferOn = false;
+document.getElementById('transferBtn').addEventListener('click', function() {
+  transferOn = !transferOn;
+  this.classList.toggle('on', transferOn);
+  document.getElementById('transferSection').classList.toggle('show', transferOn);
+  if (!transferOn) document.getElementById('transferTo').value = '';
 });
 
 function getQty(key) {
@@ -797,7 +822,7 @@ function renderShiftSummary() {
   }
   const selectedShift = normalizeShift(getRadio('shift')) || 'صباحي';
   const shiftItems = (latestDayItems || []).filter(function(it) {
-    return normalizeShift(it.shift) === selectedShift;
+    return normalizeShift(it.shift) === selectedShift && it.status !== TRANSFER_STATUS;
   });
   let ok = 0;
   let notOk = 0;
@@ -814,17 +839,10 @@ function renderShiftSummary() {
 function refreshCount() {
   if (!session) return;
   const date = v('date');
-  const box = document.getElementById('runnerInfo');
-  if (!date) { box.innerHTML = ''; document.getElementById('daySummary').style.display = 'none'; return; }
-  const token = session.code + '|' + date;
-  box.dataset.token = token;
+  if (!date) { document.getElementById('daySummary').style.display = 'none'; return; }
   runnerCall('day', { date: date }, 15000)
     .then(function(res) {
-      if (box.dataset.token !== token) return;
       latestDayItems = Array.isArray(res.items) ? res.items : [];
-      box.innerHTML =
-        'عدد المواعيد التي تم إدخالها في يوم ' + fmtDate(date) + ' هو : <b>' + (res.total || 0) + '</b>' +
-        '<div class="split">OK = ' + (res.ok || 0) + ' &nbsp;,&nbsp; Not OK = ' + (res.notOk || 0) + '</div>';
       renderShiftSummary();
     })
     .catch(function() {});
@@ -834,13 +852,15 @@ function checkSerial() {
   if (!session) return;
   const val = v('serial');
   const date = v('date');
+  const dept = getRadio('department');
   const warn = document.getElementById('serialWarn');
   if (!val || !date) { warn.textContent = ''; return; }
-  runnerCall('checkserial', { serial: val, date: date }, 15000)
+  runnerCall('checkserial', { serial: val, date: date, dept: dept }, 15000)
     .then(function(res) {
       if (v('serial') !== val || v('date') !== date) return;
-      if (!res.exists) warn.textContent = '';
-      else warn.textContent = res.sameRunner ? MSG_SAME_RUNNER : MSG_OTHER_RUNNER;
+      if (res.sameRunnerSameDept) warn.textContent = MSG_SAME_RUNNER;
+      else if (res.otherRunner) warn.textContent = MSG_OTHER_RUNNER;
+      else warn.textContent = '';
     })
     .catch(function() {});
 }
@@ -854,10 +874,15 @@ document.getElementById('serial').addEventListener('input', function() {
   serialTimer = setTimeout(checkSerial, 700);
 });
 
+document.querySelectorAll('input[name="department"]').forEach(function(r) {
+  r.addEventListener('change', checkSerial);
+});
+
 document.getElementById('date').addEventListener('change', function() {
   refreshCount();
   checkSerial();
   loadPlan();
+  renderShiftSummary();
 });
 
 function getLocation() {
@@ -866,7 +891,7 @@ function getLocation() {
     navigator.geolocation.getCurrentPosition(
       function(p) { resolve({ lat: p.coords.latitude, lng: p.coords.longitude }); },
       function() { resolve(null); },
-      { enableHighAccuracy: false, timeout: 6000, maximumAge: 600000 }
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
     );
   });
 }
@@ -885,17 +910,28 @@ function validateForm() {
   if (!getRadio('department')) { markBad(document.getElementById('deptGroup'), firstBad); message = message || 'من فضلك اختار الإدارة'; }
   if (!v('serial')) { markBad(document.getElementById('serial'), firstBad); message = message || 'من فضلك اكتب سيريال الميعاد'; }
   if (!v('regionCode')) { markBad(document.getElementById('regionCode'), firstBad); message = message || 'من فضلك اكتب كود المنطقة'; }
+  if (getChecked('product').length === 0) {
+    markBad(document.getElementById('productsBox'), firstBad);
+    message = message || 'من فضلك اختار نوع المنتج';
+  }
 
-  const status = getRadio('status');
-  if (!status) {
-    markBad(document.getElementById('statusGrid'), firstBad);
-    message = message || 'من فضلك اختار حالة الميعاد';
-  } else if (status === 'وقع' && getChecked('att').length === 0) {
-    markBad(document.getElementById('attChecks'), firstBad);
-    message = message || 'من فضلك اختار مرفق واحد على الأقل';
-  } else if (REASONS[status] && !getRadio('reason')) {
-    markBad(document.getElementById('reasonOpts'), firstBad);
-    message = message || 'من فضلك اختار سبب عدم المقابلة';
+  if (transferOn) {
+    if (!v('transferTo')) {
+      markBad(document.getElementById('transferTo'), firstBad);
+      message = message || 'من فضلك اكتب اسم المندوب اللي حوّلت له';
+    }
+  } else {
+    const status = getRadio('status');
+    if (!status) {
+      markBad(document.getElementById('statusGrid'), firstBad);
+      message = message || 'من فضلك اختار حالة الميعاد';
+    } else if (status === 'وقع' && getChecked('att').length === 0) {
+      markBad(document.getElementById('attChecks'), firstBad);
+      message = message || 'من فضلك اختار مرفق واحد على الأقل';
+    } else if (REASONS[status] && !getRadio('reason')) {
+      markBad(document.getElementById('reasonOpts'), firstBad);
+      message = message || 'من فضلك اختار سبب عدم المقابلة';
+    }
   }
 
   if (message) {
@@ -919,7 +955,7 @@ function getProducts() {
 }
 
 function buildData() {
-  const status = getRadio('status');
+  const status = transferOn ? TRANSFER_STATUS : getRadio('status');
   const prods = getProducts();
   return {
     date: v('date'), time: v('time'),
@@ -937,8 +973,9 @@ function buildData() {
       docs: prods.counts.docs ? 1 : 0
     },
     status: status, notes: v('notes'),
-    attachments: status === 'وقع' ? getChecked('att').join(' - ') : '',
-    reason: REASONS[status] ? getRadio('reason') : ''
+    transferTo: transferOn ? v('transferTo') : '',
+    attachments: (!transferOn && status === 'وقع') ? getChecked('att').join(' - ') : '',
+    reason: (!transferOn && REASONS[status]) ? getRadio('reason') : ''
   };
 }
 
@@ -957,7 +994,9 @@ document.getElementById('btn').addEventListener('click', function() {
     line('السيريال', d.serial) +
     line('كود المنطقة', d.regionCode) +
     line('المنتجات', d.productTypes || '-') +
-    line('الحالة', d.status) +
+    (d.status === TRANSFER_STATUS
+      ? line('الحالة', 'محول') + line('محول الي', d.transferTo)
+      : line('الحالة', d.status)) +
     (d.attachments ? line('المرفقات', d.attachments) : '') +
     (d.reason ? line('السبب', d.reason) : '') +
     (d.notes ? line('ملاحظات', d.notes) : '');
@@ -981,6 +1020,13 @@ function showDoneView(data, res) {
   showScreen('done');
 }
 
+function resetTransfer() {
+  transferOn = false;
+  document.getElementById('transferBtn').classList.remove('on');
+  document.getElementById('transferSection').classList.remove('show');
+  document.getElementById('transferTo').value = '';
+}
+
 function resetAppointmentFields() {
   ['serial','notes','regionCode'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('serialWarn').textContent = '';
@@ -994,6 +1040,7 @@ function resetAppointmentFields() {
       setQty(key, 1);
     }
   });
+  resetTransfer();
   applyRememberedChoices();
   updateStatusSections();
   setNow();
@@ -1029,6 +1076,7 @@ function loadMyList(date) {
 function summarizeProducts(items) {
   const totals = {};
   items.forEach(function(it) {
+    if (it.status === TRANSFER_STATUS) return;
     String(it.product || '').split(' - ').forEach(function(part) {
       const m = part.trim().match(/^(.+?)(?: × (\d+))?$/);
       if (!m || !m[1]) return;
@@ -1072,24 +1120,43 @@ function renderList(items, date, res) {
   showScreen('list');
 }
 
+function stripClass(status) {
+  if (status === TRANSFER_STATUS) return 'transfer';
+  if (status === 'وقع') return 'ok';
+  return 'notok';
+}
+
 function buildMyItem(date, it) {
   const wrap = document.createElement('div');
   wrap.className = 'item';
 
+  const strip = document.createElement('div');
+  strip.className = 'strip ' + stripClass(it.status);
+  wrap.appendChild(strip);
+
+  const body = document.createElement('div');
+  body.className = 'body';
+  wrap.appendChild(body);
+
   const s = document.createElement('div');
   s.className = 's';
-  s.textContent = 'السيريال: ' + it.serial;
-  wrap.appendChild(s);
+  s.textContent = (it.region ? it.region + ' - ' : '') + it.serial;
+  body.appendChild(s);
 
   const p = document.createElement('div');
   p.className = 'p';
   p.textContent = (it.product || 'بدون نوع منتج');
-  wrap.appendChild(p);
+  body.appendChild(p);
 
   const t = document.createElement('div');
   t.className = 't';
-  t.textContent = it.time + ' - الشيفت ' + it.shift;
-  wrap.appendChild(t);
+  t.textContent = it.time + ' - الشيفت ' + it.shift +
+    (it.status === TRANSFER_STATUS ? ' - محول إلى: ' + (it.transferTo || '-') : '');
+  body.appendChild(t);
+
+  if (it.status === TRANSFER_STATUS) {
+    return wrap;
+  }
 
   const edits = document.createElement('div');
   edits.className = 'edits';
@@ -1139,7 +1206,7 @@ function buildMyItem(date, it) {
 
   edits.appendChild(statusSel);
   edits.appendChild(shiftSel);
-  wrap.appendChild(edits);
+  body.appendChild(edits);
 
   del.addEventListener('click', function() {
     if (!confirm('متأكد إنك عايز تحذف السيريال ' + it.serial + '؟')) return;
@@ -1150,10 +1217,10 @@ function buildMyItem(date, it) {
         showMsg('تم الحذف ✓', true);
         return loadMyList(date);
       })
-      .catch(function() { showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false); })
+      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); })
       .finally(function() { setBusy(false); });
   });
-  wrap.appendChild(del);
+  body.appendChild(del);
 
   return wrap;
 }
@@ -1176,8 +1243,14 @@ async function sendAppointment() {
   const stopLoc = loaderBegin('جاري تحديد الموقع');
   const loc = await getLocation();
   stopLoc();
-  data.lat = loc ? loc.lat : '';
-  data.lng = loc ? loc.lng : '';
+  if (!loc) {
+    btn.disabled = false;
+    sending = false;
+    showMsg(MSG_NO_LOCATION, false);
+    return;
+  }
+  data.lat = loc.lat;
+  data.lng = loc.lng;
 
   try {
     const res = await runnerCall('save', { payload: JSON.stringify(data) }, 25000);
