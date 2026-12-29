@@ -382,16 +382,11 @@ const LAST_CODE_KEY = 'cib_last_code';
 const LAST_PIN_KEY = 'cib_last_pin';
 const LAST_SHIFT_KEY = 'cib_last_shift';
 const LAST_DEPT_KEY = 'cib_last_dept';
+const IS_APP_KEY = 'cib_is_app';
 const VERIFY_EVERY_MS = 60 * 60 * 1000;
 const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة أخري - قمت بإدخال نفس السيريال من قبل';
 const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
 const MSG_NO_LOCATION = 'لا يمكن تسجيل الميعاد بدون صلاحية الموقع';
-
-const URL_PARAMS = new URLSearchParams(window.location.search);
-const IS_APP = URL_PARAMS.get('app') === '1' || storeGet('cib_is_app') === '1';
-if (URL_PARAMS.get('app') === '1') storeSet('cib_is_app', '1');
-const URL_CODE = URL_PARAMS.get('ac') || '';
-const URL_PIN = URL_PARAMS.get('ap') || '';
 
 const ACTION_LABELS = {
   login: 'جاري الدخول',
@@ -425,8 +420,19 @@ function isRemembered() {
   return storeGet(REMEMBER_KEY) !== '0';
 }
 
+const URL_PARAMS = new URLSearchParams(window.location.search);
+if (URL_PARAMS.get('app') === '1') storeSet(IS_APP_KEY, '1');
+const IS_APP = URL_PARAMS.get('app') === '1' || storeGet(IS_APP_KEY) === '1';
+const URL_CODE = URL_PARAMS.get('ac') || '';
+const URL_PIN = URL_PARAMS.get('ap') || '';
+
 function sendToApp(url) {
   if (!IS_APP) return;
+  try {
+    if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
+      window.AppInventor.setWebViewString(url);
+    }
+  } catch (e) {}
   try { window.location.href = url; } catch (e) {}
 }
 
@@ -608,6 +614,7 @@ function openForm() {
 function logout() {
   storeDel(SESSION_KEY);
   storeDel(LAST_PIN_KEY);
+  storeDel(IS_APP_KEY);
   session = null;
   latestDayItems = [];
   sendToApp('cibapp://clear');
