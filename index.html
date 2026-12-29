@@ -388,7 +388,8 @@ const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكو�
 const MSG_NO_LOCATION = 'لا يمكن تسجيل الميعاد بدون صلاحية الموقع';
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
-const IS_APP = URL_PARAMS.get('app') === '1';
+const IS_APP = URL_PARAMS.get('app') === '1' || storeGet('cib_is_app') === '1';
+if (URL_PARAMS.get('app') === '1') storeSet('cib_is_app', '1');
 const URL_CODE = URL_PARAMS.get('ac') || '';
 const URL_PIN = URL_PARAMS.get('ap') || '';
 
