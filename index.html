@@ -171,7 +171,7 @@
   <div class="card">
 
     <!-- تسجيل الدخول -->
-    <div id="loginView">
+    <div id="loginView" style="display:none;">
       <h2>تسجيل الدخول</h2>
       <label class="title">كود المندوب</label>
       <input id="loginCode" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
@@ -388,6 +388,16 @@ const MSG_SAME_RUNNER = 'لا يمكن اضافة هذا الميعاد مرة �
 const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكود بالفعل';
 const MSG_NO_LOCATION = 'لا يمكن تسجيل الميعاد بدون صلاحية الموقع';
 
+const URL_PARAMS = new URLSearchParams(window.location.search);
+if (URL_PARAMS.get('app') === '1') {
+  try { localStorage.setItem(IS_APP_KEY, '1'); } catch (e) {}
+}
+const IS_APP = URL_PARAMS.get('app') === '1' || (function() {
+  try { return localStorage.getItem(IS_APP_KEY) === '1'; } catch (e) { return false; }
+})();
+const URL_CODE = URL_PARAMS.get('ac') || '';
+const URL_PIN = URL_PARAMS.get('ap') || '';
+
 const ACTION_LABELS = {
   login: 'جاري الدخول',
   day: 'جاري تحميل المواعيد',
@@ -419,12 +429,6 @@ function saveSession(obj) {
 function isRemembered() {
   return storeGet(REMEMBER_KEY) !== '0';
 }
-
-const URL_PARAMS = new URLSearchParams(window.location.search);
-if (URL_PARAMS.get('app') === '1') storeSet(IS_APP_KEY, '1');
-const IS_APP = URL_PARAMS.get('app') === '1' || storeGet(IS_APP_KEY) === '1';
-const URL_CODE = URL_PARAMS.get('ac') || '';
-const URL_PIN = URL_PARAMS.get('ap') || '';
 
 function sendToApp(url) {
   if (!IS_APP) return;
