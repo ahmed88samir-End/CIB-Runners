@@ -8,8 +8,8 @@
   body { font-family: Arial, Tahoma, sans-serif; background: #EEF2F7; margin: 0; padding: 0 0 96px 0; }
   .wrap { max-width: 480px; margin: 0 auto; padding: 12px; }
 
-  .header { background: linear-gradient(135deg, #1F78D1, #0B4A8B 60%, #042A52); border-radius: 14px 14px 0 0; border-bottom: 4px solid #f48220; padding: 22px 16px; text-align: center; }
-  .header h1 { margin: 0; color: #FFFFFF; font-size: 22px; font-weight: bold; }
+  .header { background: #042A52; border-radius: 14px 14px 0 0; border-bottom: 4px solid #f48220; overflow: hidden; line-height: 0; }
+  .header .banner-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 
   .card { background: #FFFFFF; padding: 18px; border-radius: 0 0 14px 14px; box-shadow: 0 4px 14px rgba(0,51,102,.08); }
 
@@ -17,7 +17,7 @@
   .sec:last-of-type { border-bottom: none; }
   .sec-title { margin: 0 0 10px 0; color: #003366; font-size: 16px; font-weight: bold; border-right: 4px solid #f48220; padding-right: 8px; }
 
-  h2 { color: #003366; margin: 0 0 14px 0; font-size: 20px; }
+  h2 { color: #003366; margin: 0 0 14px 0; font-size: 21px; }
 
   label.title { display: block; margin-top: 12px; color: #003366; font-weight: bold; font-size: 15px; }
   input, select, textarea { width: 100%; padding: 12px; margin-top: 6px; font-size: 16px; border: 1px solid #C9D3E0; border-radius: 8px; background: #FFFFFF; font-family: inherit; }
@@ -166,7 +166,7 @@
 
 <div class="wrap">
   <div class="header">
-    <h1>Sales Support Operations</h1>
+    <img class="banner-img" src="./Sales Support Operation Dashboard.png" alt="Sales Support Operation Dashboard">
   </div>
   <div class="card">
 
@@ -183,10 +183,9 @@
 
     <!-- الفورم -->
     <div id="formView" style="display:none;">
-      <h2>تسجيل الميعاد</h2>
+      <h2>نموذج تسجيل المواعيد</h2>
 
       <section class="sec">
-        <div class="sec-title">بيانات الميعاد</div>
         <div class="row">
           <div>
             <label class="title">تاريخ الميعاد *</label>
@@ -219,6 +218,8 @@
       </section>
 
       <section class="sec">
+        <div class="sec-title">بيانات الميعاد</div>
+
         <label class="title">الشيفت *</label>
         <div class="opts" id="shiftGroup" data-group>
           <label class="opt"><input type="radio" name="shift" value="صباحي">صباحي</label>
