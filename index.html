@@ -37,6 +37,7 @@
   .opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
   .opt { flex: 1; min-width: 90px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #C9D3E0; border-radius: 8px; padding: 10px 8px; cursor: pointer; background: #FFFFFF; color: #0B2545; font-size: 15px; font-weight: normal; margin: 0; }
   .opt input { width: 20px; height: 20px; margin: 0; padding: 0; }
+  .opt.disabled { opacity: 0.45; cursor: not-allowed; background: #F3F6FA; }
 
   .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
   .status-grid .opt { flex: none; min-height: 50px; margin: 0; }
@@ -86,7 +87,7 @@
   .planbox .pstate.extra { background: #E8F1FB; color: #0B3C6F; }
   .planbox .noplan { color: #6B7A90; font-size: 14px; text-align: center; padding: 6px 0; }
 
-  .daysum { margin: 12px 0 0 0; padding: 12px; background: #003366; color: #FFFFFF; border-radius: 10px; font-size: 14px; text-align: center; font-weight: bold; line-height: 1.7; }
+  .daysum { margin: 12px 0 0 0; padding: 12px; background: #003366; color: #FFFFFF; border-radius: 10px; font-size: 15px; text-align: center; font-weight: bold; line-height: 1.75; }
 
   .warn { margin-top: 6px; color: #c0392b; font-weight: bold; font-size: 14px; }
 
@@ -727,6 +728,22 @@ function loadPlan() {
 }
 
 // ---------- الحالة والتحويل ----------
+function clearStatusMarks() {
+  document.querySelectorAll('input[name="status"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="reason"]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[name="att"]').forEach(c => c.checked = false);
+  document.getElementById('statusGrid').classList.remove('invalid');
+  updateStatusSections();
+}
+
+function setStatusLocked(locked) {
+  document.querySelectorAll('#statusGrid .opt').forEach(function(lbl) {
+    lbl.classList.toggle('disabled', locked);
+    const inp = lbl.querySelector('input[name="status"]');
+    if (inp) inp.disabled = locked;
+  });
+}
+
 function updateStatusSections() {
   const status = getRadio('status');
   document.getElementById('attSection').style.display = (status === 'وقع') ? 'block' : 'none';
@@ -754,17 +771,40 @@ function updateStatusSections() {
   if (status !== 'وقع') document.querySelectorAll('input[name="att"]').forEach(c => c.checked = false);
 }
 
-document.getElementById('statusGrid').addEventListener('change', updateStatusSections);
-document.getElementById('statusGrid').addEventListener('click', function() {
+let transferOn = false;
+
+function setTransferState(on) {
+  transferOn = !!on;
+  const btn = document.getElementById('transferBtn');
+  btn.classList.toggle('on', transferOn);
+  document.getElementById('transferSection').classList.toggle('show', transferOn);
+  if (transferOn) {
+    clearStatusMarks();
+    setStatusLocked(true);
+  } else {
+    document.getElementById('transferTo').value = '';
+    setStatusLocked(false);
+  }
+}
+
+document.getElementById('statusGrid').addEventListener('change', function() {
+  if (transferOn) {
+    clearStatusMarks();
+    return;
+  }
+  updateStatusSections();
+});
+
+document.getElementById('statusGrid').addEventListener('click', function(e) {
+  if (transferOn) {
+    e.preventDefault();
+    return;
+  }
   setTimeout(updateStatusSections, 0);
 });
 
-let transferOn = false;
 document.getElementById('transferBtn').addEventListener('click', function() {
-  transferOn = !transferOn;
-  this.classList.toggle('on', transferOn);
-  document.getElementById('transferSection').classList.toggle('show', transferOn);
-  if (!transferOn) document.getElementById('transferTo').value = '';
+  setTransferState(!transferOn);
 });
 
 function getQty(key) {
@@ -831,8 +871,8 @@ function renderShiftSummary() {
     else notOk += 1;
   });
   sum.innerHTML =
-    'إجمالي مواعيد الشيفت (' + escapeHtml(selectedShift) + '): ' + shiftItems.length +
-    ' &nbsp;|&nbsp; OK: ' + ok + ' &nbsp;|&nbsp; Not OK: ' + notOk;
+    'إجمالي مواعيد الشيفت "' + escapeHtml(selectedShift) + '": ' + shiftItems.length +
+    '<br>Ok ' + ok + ' - Not Ok ' + notOk;
   sum.style.display = 'block';
 }
 
@@ -1021,10 +1061,7 @@ function showDoneView(data, res) {
 }
 
 function resetTransfer() {
-  transferOn = false;
-  document.getElementById('transferBtn').classList.remove('on');
-  document.getElementById('transferSection').classList.remove('show');
-  document.getElementById('transferTo').value = '';
+  setTransferState(false);
 }
 
 function resetAppointmentFields() {
