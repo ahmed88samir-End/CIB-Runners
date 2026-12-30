@@ -249,7 +249,8 @@ function loadDashboard() {
       showMsg('', true);
       document.getElementById('loginBox').style.display = 'none';
       document.getElementById('quickDate').value = session.date;
-      document.getElementById('metaInfo').textContent = session.user + ' • ' + session.date;
+      const roleText = session.role ? ' (' + session.role + ')' : '';
+      document.getElementById('metaInfo').textContent = session.date + roleText;
       render(res);
     })
     .catch(function() {
