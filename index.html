@@ -389,14 +389,26 @@ const MSG_OTHER_RUNNER = 'مندوب اخر قام بادخال نفس الكو�
 const MSG_NO_LOCATION = 'لا يمكن تسجيل الميعاد بدون صلاحية الموقع';
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
-if (URL_PARAMS.get('app') === '1') {
-  try { localStorage.setItem(IS_APP_KEY, '1'); } catch (e) {}
+const URL_CODE = (URL_PARAMS.get('ac') || '').trim();
+const URL_PIN = (URL_PARAMS.get('ap') || '').trim();
+
+function readAppFlag() {
+  if (URL_PARAMS.get('app') === '1' || (URL_CODE && URL_PIN)) return true;
+  try { if (localStorage.getItem(IS_APP_KEY) === '1') return true; } catch (e) {}
+  try { if (window.name && window.name.indexOf('CIB_APP=1') !== -1) return true; } catch (e) {}
+  try { if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') return true; } catch (e) {}
+  return false;
 }
-const IS_APP = URL_PARAMS.get('app') === '1' || (function() {
-  try { return localStorage.getItem(IS_APP_KEY) === '1'; } catch (e) { return false; }
-})();
-const URL_CODE = URL_PARAMS.get('ac') || '';
-const URL_PIN = URL_PARAMS.get('ap') || '';
+function writeAppFlag(on) {
+  try {
+    if (on) localStorage.setItem(IS_APP_KEY, '1');
+    else localStorage.removeItem(IS_APP_KEY);
+  } catch (e) {}
+  try { window.name = on ? 'CIB_APP=1' : ''; } catch (e) {}
+}
+
+let IS_APP = readAppFlag();
+if (IS_APP) writeAppFlag(true);
 
 const ACTION_LABELS = {
   login: 'جاري الدخول',
@@ -431,7 +443,9 @@ function isRemembered() {
 }
 
 function sendToApp(url) {
-  if (!IS_APP) return;
+  if (!IS_APP && !readAppFlag()) return;
+  IS_APP = true;
+  writeAppFlag(true);
   try {
     if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
       window.AppInventor.setWebViewString(url);
@@ -580,16 +594,17 @@ function doLogin(code, pin, fromUrl) {
         storeDel(SESSION_KEY);
         storeDel(LAST_PIN_KEY);
       }
-      if (IS_APP) storeSet(IS_APP_KEY, '1');
+      if (IS_APP || readAppFlag()) {
+        IS_APP = true;
+        writeAppFlag(true);
+      }
       showMsg('', true);
-      openForm();
       if (remember && !fromUrl) {
-        setTimeout(function() {
-          sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
-        }, 300);
+        sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
       } else if (!remember) {
         sendToApp('cibapp://clear');
       }
+      openForm();
     })
     .catch(function() {
       showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
@@ -621,7 +636,6 @@ function openForm() {
 function logout() {
   storeDel(SESSION_KEY);
   storeDel(LAST_PIN_KEY);
-  storeDel(IS_APP_KEY);
   session = null;
   latestDayItems = [];
   sendToApp('cibapp://clear');
@@ -634,7 +648,9 @@ function logout() {
 document.getElementById('logoutBtn').addEventListener('click', logout);
 
 (function init() {
-  if (IS_APP && URL_CODE && URL_PIN) {
+  if ((IS_APP || URL_PARAMS.get('app') === '1') && URL_CODE && URL_PIN) {
+    IS_APP = true;
+    writeAppFlag(true);
     try { history.replaceState(null, '', window.location.pathname + '?app=1'); } catch (e) {}
     doLogin(URL_CODE, URL_PIN, true);
     return;
