@@ -435,6 +435,7 @@ function sendToApp(url) {
   try {
     if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
       window.AppInventor.setWebViewString(url);
+      return;
     }
   } catch (e) {}
   try { window.location.href = url; } catch (e) {}
@@ -580,10 +581,13 @@ function doLogin(code, pin, fromUrl) {
         storeDel(SESSION_KEY);
         storeDel(LAST_PIN_KEY);
       }
+      if (IS_APP) storeSet(IS_APP_KEY, '1');
       showMsg('', true);
       openForm();
       if (remember && !fromUrl) {
-        sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
+        setTimeout(function() {
+          sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
+        }, 120);
       } else if (!remember) {
         sendToApp('cibapp://clear');
       }
