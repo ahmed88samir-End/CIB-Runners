@@ -578,19 +578,19 @@ function doLogin(code, pin, fromUrl) {
 
   return jsonp({ action: 'login', code: code, pin: pin }, 15000)
     .then(function(res) {
-      if (!res.ok) {
+      if (!res || !res.ok) {
         if (fromUrl) sendToApp('cibapp://clear');
-        showMsg(res.error || 'حصل خطأ', false);
+        showMsg((res && res.error) || 'حصل خطأ', false);
         showScreen('login');
         return;
       }
-      session = { code: code, pin: pin, name: res.name, verifiedAt: Date.now() };
+      session = { code: String(code), pin: String(pin), name: res.name || '', verifiedAt: Date.now() };
       const remember = fromUrl ? true : document.getElementById('rememberMe').checked;
       storeSet(REMEMBER_KEY, remember ? '1' : '0');
-      storeSet(LAST_CODE_KEY, code);
+      storeSet(LAST_CODE_KEY, String(code));
       if (remember) {
         saveSession(session);
-        storeSet(LAST_PIN_KEY, pin);
+        storeSet(LAST_PIN_KEY, String(pin));
       } else {
         storeDel(SESSION_KEY);
         storeDel(LAST_PIN_KEY);
@@ -603,8 +603,8 @@ function doLogin(code, pin, fromUrl) {
       openForm();
       if (remember && !fromUrl) {
         setTimeout(function() {
-          try { window.location.href = 'cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin); } catch (e) {}
-        }, 500);
+          sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
+        }, 400);
       } else if (!remember) {
         sendToApp('cibapp://clear');
       }
@@ -679,9 +679,6 @@ document.getElementById('logoutBtn').addEventListener('click', logout);
         session.verifiedAt = Date.now();
         saveSession(session);
         document.getElementById('runnerName').value = session.name;
-      } else if (res && res.ok === false && res.error) {
-        logout();
-        showMsg(res.error, false);
       }
     })
     .catch(function() {});
@@ -741,7 +738,7 @@ function loadPlan() {
   box.dataset.token = token;
   runnerCall('plan', { date: date, shift: shift }, 15000)
     .then(function(res) {
-      if (box.dataset.token !== token) return;
+      if (box.dataset.token !== token || !res || res.ok === false) return;
       box.style.display = 'block';
       if (!res.active) {
         box.innerHTML =
@@ -927,6 +924,7 @@ function refreshCount() {
   if (!date) { document.getElementById('daySummary').style.display = 'none'; return; }
   runnerCall('day', { date: date }, 15000)
     .then(function(res) {
+      if (!res || res.ok === false) return;
       latestDayItems = Array.isArray(res.items) ? res.items : [];
       renderShiftSummary();
     })
@@ -942,7 +940,7 @@ function checkSerial() {
   if (!val || !date) { warn.textContent = ''; return; }
   runnerCall('checkserial', { serial: val, date: date, dept: dept }, 15000)
     .then(function(res) {
-      if (v('serial') !== val || v('date') !== date) return;
+      if (!res || v('serial') !== val || v('date') !== date) return;
       if (res.sameRunnerSameDept) warn.textContent = MSG_SAME_RUNNER;
       else if (res.otherRunner) warn.textContent = MSG_OTHER_RUNNER;
       else warn.textContent = '';
