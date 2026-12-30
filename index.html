@@ -143,20 +143,21 @@
   .lhead .ldate { font-size: 18px; font-weight: bold; color: #003366; }
   .lhead .lname { margin-top: 4px; font-size: 15px; color: #0B2545; font-weight: bold; }
   .lhead .lcode { font-size: 13px; color: #6B7A90; }
-  .pchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .pchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; justify-content: center; }
   .pchip { padding: 6px 10px; border-radius: 16px; background: #E8F1FB; color: #0B3C6F; font-size: 13px; font-weight: bold; }
   .item { border: 1px solid #C9D3E0; border-radius: 10px; margin-top: 10px; background: #FAFBFD; overflow: hidden; }
   .item .strip { height: 6px; }
   .item .strip.ok { background: #1e8449; }
   .item .strip.notok { background: #c0392b; }
   .item .strip.transfer { background: #8A9BB0; }
-  .item .body { padding: 12px; }
+  .item .body { padding: 12px; text-align: right; }
   .item .s { font-weight: bold; color: #003366; font-size: 15px; direction: ltr; unicode-bidi: isolate; text-align: left; }
   .item .t { color: #6B7A90; font-size: 13px; margin-top: 4px; }
   .item .p { color: #0B2545; font-size: 14px; margin-top: 4px; }
   .item .edits { display: flex; gap: 8px; margin-top: 8px; }
-  .item .edits select { font-size: 14px; padding: 8px; margin-top: 0; }
-  .item .del { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #c0392b; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .item .edits select { font-size: 14px; padding: 8px; margin-top: 0; border-color: #CBD5E1; }
+  .item .del { margin-top: 8px; width: 100%; padding: 8px 12px; border-radius: 8px; background: #FFF5F5; color: #c0392b; border: 1px solid #E5A9A9; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .item .del:active { background: #c0392b; color: #FFFFFF; }
   .empty { text-align: center; color: #6B7A90; margin-top: 16px; }
 </style>
 </head>
