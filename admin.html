@@ -35,8 +35,12 @@
   .msg.ok { color: #1e8449; }
 
   .overall { margin-top: 10px; border: 1px solid #D5DCE6; border-radius: 10px; padding: 12px; background: #F7F9FC; text-align: center; }
-  .overall .n { font-size: 22px; font-weight: bold; color: #0B3C6F; }
+  .overall .n { font-size: 24px; font-weight: bold; color: #0B3C6F; }
   .overall .l { font-size: 13px; color: #0B3C6F; font-weight: bold; margin-top: 2px; }
+  .overall .subchips { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .subchip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+  .subchip.ok { background: #E8F8EE; color: #1e8449; border: 1px solid #B7E4C7; }
+  .subchip.notok { background: #FDEDEC; color: #c0392b; border: 1px solid #F5B7B1; }
 
   .pgrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
   .pbox { border: 1px solid #D5DCE6; border-radius: 10px; padding: 10px 4px; background: #FFFFFF; text-align: center; }
@@ -45,16 +49,11 @@
   .pbox.green .n { color: #1e8449; }
   .pbox.red .n { color: #c0392b; }
 
-  .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .tcard { border: 1px solid #D5DCE6; border-radius: 10px; padding: 10px; background: #FFFFFF; }
-  .tcard .ttl { font-size: 13px; font-weight: bold; color: #0B3C6F; margin-bottom: 6px; }
-  .tcard .tot { text-align: center; font-size: 14px; font-weight: bold; color: #0B3C6F; background: #F7F9FC; border-radius: 8px; padding: 6px; margin-bottom: 6px; }
-  .tcard .row { display: flex; gap: 6px; }
-  .tcard .row div { flex: 1; text-align: center; padding: 7px 2px; border-radius: 8px; font-size: 12px; font-weight: bold; }
-  .t-ok { background: #E8F8EE; color: #1e8449; }
-  .t-notok { background: #FDEDEC; color: #c0392b; }
+  .shift-bar { display: flex; gap: 6px; margin-top: 14px; }
+  .sbtn { flex: 1; min-height: 40px; border-radius: 9px; border: 1px solid #0B3C6F; background: #FFFFFF; color: #0B3C6F; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .sbtn.active { background: #0B3C6F; color: #FFFFFF; border-bottom: 3px solid #f48220; }
 
-  .tools { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .tools input { flex: 1; min-width: 160px; margin-top: 0; padding: 9px 11px; font-size: 14px; }
   .tools .fbtns { display: flex; gap: 6px; }
   .fbtn { padding: 9px 10px; border-radius: 8px; border: 1px solid #D5DCE6; background: #FFFFFF; color: #0B3C6F; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -72,13 +71,15 @@
   .rinfo .rcode { font-size: 12px; color: #6B7A90; margin-top: 2px; }
   .nonetag { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 10px; background: #c0392b; color: #fff; font-size: 11px; font-weight: bold; }
 
-  .rstat { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1.4fr) 44px 62px 76px; gap: 5px; align-items: center; font-size: 12px; font-weight: bold; }
-  .rstat .lbl { height: 26px; line-height: 26px; padding: 0 8px; border-radius: 6px; text-align: right; background: #E8F1FB; color: #0B3C6F; white-space: nowrap; overflow: hidden; }
-  .rstat .val { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 13px; background: #E8F1FB; color: #0B3C6F; }
-  .rstat .ok { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 11px; background: #E8F8EE; color: #1e8449; white-space: nowrap; }
-  .rstat .notok { height: 26px; line-height: 26px; text-align: center; border-radius: 6px; font-size: 11px; background: #FDEDEC; color: #c0392b; white-space: nowrap; }
-  .rstat .sum .lbl { background: #0B3C6F; color: #FFFFFF; }
-  .rstat .sum .val { background: #0B3C6F; color: #FFFFFF; }
+  .rmeta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .rbadge { padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: bold; }
+  .rbadge.shift { background: #0B3C6F; color: #FFFFFF; }
+  .rbadge.total { background: #E8F1FB; color: #0B3C6F; }
+  .rbadge.ok { background: #E8F8EE; color: #1e8449; }
+  .rbadge.notok { background: #FDEDEC; color: #c0392b; }
+
+  .rprods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .rpchip { padding: 4px 9px; border-radius: 12px; background: #F3F6FA; border: 1px solid #D5DCE6; color: #0B3C6F; font-size: 11px; font-weight: bold; }
 
   .arrow { position: absolute; left: 12px; top: 14px; font-size: 13px; color: #0B3C6F; }
   .runner:not(.clickable) .arrow { display: none; }
@@ -126,7 +127,11 @@
 
       <div class="overall">
         <div class="n" id="allTotal">0</div>
-        <div class="l">إجمالي المواعيد في اليوم</div>
+        <div class="l" id="allLabel">إجمالي المواعيد في اليوم</div>
+        <div class="subchips">
+          <span class="subchip ok" id="sumOk">OK: 0</span>
+          <span class="subchip notok" id="sumNotOk">Not OK: 0</span>
+        </div>
       </div>
 
       <div class="pgrid">
@@ -135,23 +140,10 @@
         <div class="pbox red"><div class="n" id="pNone">0</div><div class="l">لم يسجلوا بعد</div></div>
       </div>
 
-      <div class="sgrid">
-        <div class="tcard">
-          <div class="ttl">الشيفت الصباحي</div>
-          <div class="tot">إجمالي المواعيد: <span id="mTotal">0</span></div>
-          <div class="row">
-            <div class="t-ok" id="mOk">OK: 0</div>
-            <div class="t-notok" id="mNotOk">Not OK: 0</div>
-          </div>
-        </div>
-        <div class="tcard">
-          <div class="ttl">الشيفت المسائي</div>
-          <div class="tot">إجمالي المواعيد: <span id="eTotal">0</span></div>
-          <div class="row">
-            <div class="t-ok" id="eOk">OK: 0</div>
-            <div class="t-notok" id="eNotOk">Not OK: 0</div>
-          </div>
-        </div>
+      <div class="shift-bar" id="shiftBar">
+        <button type="button" class="sbtn active" data-shift="all">الكل</button>
+        <button type="button" class="sbtn" data-shift="صباحي">صباحي</button>
+        <button type="button" class="sbtn" data-shift="مسائي">مسائي</button>
       </div>
 
       <div class="tools">
@@ -175,6 +167,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwDxGHksq_KUc-uabgW6sIh
 
 let session = { user: '', key: '', date: '', role: '' };
 let latestRes = null;
+let currentShift = 'all';
 let currentFilter = 'all';
 let reqSeq = 0;
 let loaderDepth = 0;
@@ -298,6 +291,14 @@ document.getElementById('logoutBtn').addEventListener('click', function() {
   showMsg('', true);
 });
 
+document.querySelectorAll('.sbtn').forEach(function(b) {
+  b.addEventListener('click', function() {
+    currentShift = b.dataset.shift;
+    document.querySelectorAll('.sbtn').forEach(x => x.classList.toggle('active', x === b));
+    if (latestRes) render(latestRes);
+  });
+});
+
 document.getElementById('searchInput').addEventListener('input', function() {
   if (latestRes) renderList(latestRes);
 });
@@ -321,23 +322,71 @@ function countsOf(v) {
   return { total: ok + notOk, ok: ok, notOk: notOk };
 }
 
+function getRunnerShiftCounts(shifts) {
+  const s = shifts || {};
+  if (currentShift === 'صباحي' || currentShift === 'مسائي') {
+    return countsOf(s[currentShift]);
+  }
+  const m = countsOf(s['صباحي']);
+  const e = countsOf(s['مسائي']);
+  return { total: m.total + e.total, ok: m.ok + e.ok, notOk: m.notOk + e.notOk };
+}
+
+function parseProductItems(shifts) {
+  const totals = {};
+  const shiftList = (currentShift === 'صباحي' || currentShift === 'مسائي')
+    ? [currentShift]
+    : ['صباحي', 'مسائي'];
+
+  shiftList.forEach(function(shift) {
+    const items = (shifts && Array.isArray(shifts[shift])) ? shifts[shift] : [];
+    items.forEach(function(it) {
+      if (!it || it.status === 'محول') return;
+      String(it.product || '').split(' - ').forEach(function(part) {
+        const m = part.trim().match(/^(.+?)(?:\s*[×x]\s*(\d+))?$/);
+        if (!m || !m[1]) return;
+        const label = m[1].trim();
+        const qty = parseInt(m[2] || '1', 10) || 1;
+        totals[label] = (totals[label] || 0) + qty;
+      });
+    });
+  });
+  return totals;
+}
+
+function renderRunnerProductsHtml(shifts) {
+  const totals = parseProductItems(shifts);
+  const keys = Object.keys(totals);
+  if (!keys.length) return '';
+  const chips = keys.map(function(k) {
+    return '<span class="rpchip">' + esc(k) + ': ' + totals[k] + '</span>';
+  }).join('');
+  return '<div class="rprods">' + chips + '</div>';
+}
+
 function render(res) {
   const totals = res.totals || {};
   const m = countsOf(totals['صباحي']);
   const e = countsOf(totals['مسائي']);
 
-  document.getElementById('allTotal').textContent = m.total + e.total;
-  document.getElementById('mTotal').textContent = m.total;
-  document.getElementById('mOk').textContent = 'OK: ' + m.ok;
-  document.getElementById('mNotOk').textContent = 'Not OK: ' + m.notOk;
-  document.getElementById('eTotal').textContent = e.total;
-  document.getElementById('eOk').textContent = 'OK: ' + e.ok;
-  document.getElementById('eNotOk').textContent = 'Not OK: ' + e.notOk;
+  let summary = { total: m.total + e.total, ok: m.ok + e.ok, notOk: m.notOk + e.notOk };
+  let label = 'إجمالي المواعيد في اليوم';
+  if (currentShift === 'صباحي') {
+    summary = m;
+    label = 'إجمالي المواعيد - الشيفت الصباحي';
+  } else if (currentShift === 'مسائي') {
+    summary = e;
+    label = 'إجمالي المواعيد - الشيفت المسائي';
+  }
+
+  document.getElementById('allTotal').textContent = summary.total;
+  document.getElementById('allLabel').textContent = label;
+  document.getElementById('sumOk').textContent = 'OK: ' + summary.ok;
+  document.getElementById('sumNotOk').textContent = 'Not OK: ' + summary.notOk;
 
   const rows = Array.isArray(res.rows) ? res.rows : [];
   const activeCount = rows.filter(function(r) {
-    const shifts = (r && r.shifts) || {};
-    return countsOf(shifts['صباحي']).total + countsOf(shifts['مسائي']).total > 0;
+    return getRunnerShiftCounts((r && r.shifts) || {}).total > 0;
   }).length;
   document.getElementById('pAll').textContent = rows.length;
   document.getElementById('pActive').textContent = activeCount;
@@ -355,8 +404,7 @@ function renderList(res) {
   const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
 
   const filtered = rows.filter(function(r) {
-    const shifts = (r && r.shifts) || {};
-    const total = countsOf(shifts['صباحي']).total + countsOf(shifts['مسائي']).total;
+    const total = getRunnerShiftCounts((r && r.shifts) || {}).total;
     if (currentFilter === 'active' && total === 0) return false;
     if (currentFilter === 'none' && total > 0) return false;
     if (!q) return true;
@@ -364,10 +412,8 @@ function renderList(res) {
   });
 
   const sorted = filtered.slice().sort(function(a, b) {
-    const sa = (a && a.shifts) || {};
-    const sb = (b && b.shifts) || {};
-    const ta = countsOf(sa['صباحي']).total + countsOf(sa['مسائي']).total;
-    const tb = countsOf(sb['صباحي']).total + countsOf(sb['مسائي']).total;
+    const ta = getRunnerShiftCounts((a && a.shifts) || {}).total;
+    const tb = getRunnerShiftCounts((b && b.shifts) || {}).total;
     return tb - ta || String(a.name || '').localeCompare(String(b.name || ''), 'ar');
   });
 
@@ -381,36 +427,29 @@ function renderList(res) {
   });
 }
 
-function statRow(label, c) {
-  return '<div class="lbl">' + label + '</div>' +
-    '<div class="val">' + c.total + '</div>' +
-    '<div class="ok">OK: ' + c.ok + '</div>' +
-    '<div class="notok">Not OK: ' + c.notOk + '</div>';
-}
-
 function buildRunner(r, isManager) {
   const shifts = (r && r.shifts) || {};
-  const morning = countsOf(shifts['صباحي']);
-  const evening = countsOf(shifts['مسائي']);
-  const total = {
-    total: morning.total + evening.total,
-    ok: morning.ok + evening.ok,
-    notOk: morning.notOk + evening.notOk
-  };
+  const counts = getRunnerShiftCounts(shifts);
+  const shiftText = (currentShift === 'all') ? 'الكل (صباحي + مسائي)' : 'الشيفت ' + currentShift;
 
   const div = document.createElement('div');
-  div.className = 'runner' + (isManager ? ' clickable' : '') + (total.total === 0 ? ' none' : '');
+  div.className = 'runner' + (isManager ? ' clickable' : '') + (counts.total === 0 ? ' none' : '');
 
   const head = document.createElement('div');
   head.className = 'rhead';
   head.innerHTML =
     '<div class="arrow">▼</div>' +
-    '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div>' +
-    (total.total === 0 ? '<span class="nonetag">لم يسجل بعد</span>' : '') + '</div>' +
-    '<div class="rstat">' +
-      statRow('الشيفت الصباحي', morning) +
-      statRow('الشيفت المسائي', evening) +
-      '<div class="sum" style="display:contents">' + statRow('المجموع', total) + '</div>' +
+    '<div class="rinfo">' +
+      '<div class="rname">' + esc(r.name) + '</div>' +
+      '<div class="rcode">الكود: ' + esc(r.code) + '</div>' +
+      '<div class="rmeta-row">' +
+        '<span class="rbadge shift">' + esc(shiftText) + '</span>' +
+        '<span class="rbadge total">المجموع: ' + counts.total + '</span>' +
+        '<span class="rbadge ok">OK: ' + counts.ok + '</span>' +
+        '<span class="rbadge notok">Not OK: ' + counts.notOk + '</span>' +
+      '</div>' +
+      renderRunnerProductsHtml(shifts) +
+      (counts.total === 0 ? '<span class="nonetag">لم يسجل بعد</span>' : '') +
     '</div>';
   div.appendChild(head);
 
@@ -422,7 +461,11 @@ function buildRunner(r, isManager) {
 
     const body = document.createElement('div');
     body.className = 'rbody';
-    ['صباحي', 'مسائي'].forEach(function(shift) {
+    const shiftList = (currentShift === 'صباحي' || currentShift === 'مسائي')
+      ? [currentShift]
+      : ['صباحي', 'مسائي'];
+
+    shiftList.forEach(function(shift) {
       const items = Array.isArray(shifts[shift]) ? shifts[shift] : [];
       const title = document.createElement('div');
       title.className = 'shift-title';
