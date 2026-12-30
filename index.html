@@ -449,6 +449,7 @@ function sendToApp(url) {
   try {
     if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
       window.AppInventor.setWebViewString(url);
+      return;
     }
   } catch (e) {}
   try { window.location.href = url; } catch (e) {}
@@ -599,12 +600,14 @@ function doLogin(code, pin, fromUrl) {
         writeAppFlag(true);
       }
       showMsg('', true);
+      openForm();
       if (remember && !fromUrl) {
-        sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
+        setTimeout(function() {
+          try { window.location.href = 'cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin); } catch (e) {}
+        }, 500);
       } else if (!remember) {
         sendToApp('cibapp://clear');
       }
-      openForm();
     })
     .catch(function() {
       showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
