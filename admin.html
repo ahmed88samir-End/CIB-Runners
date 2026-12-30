@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
   * { box-sizing: border-box; }
-  body { font-family: Arial, Tahoma, sans-serif; background: #F2F4F8; margin: 0; padding: 0 0 30px 0; color: #0B2545; }
-  .wrap { max-width: 480px; margin: 0 auto; padding: 12px; }
+  body { font-family: Arial, Tahoma, sans-serif; background: #F2F4F8; margin: 0; padding: 0 0 36px 0; color: #0B2545; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px; }
+
+  #loader { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: none; background: #FFFFFF; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  #loader .ltext { padding: 7px 12px 4px 12px; font-size: 13px; font-weight: bold; color: #0B3C6F; text-align: center; }
+  #loader .lbar { height: 4px; background: linear-gradient(90deg, #0B3C6F, #f48220, #0B3C6F); background-size: 200% 100%; animation: lslide 1s linear infinite; }
+  @keyframes lslide { 0% { background-position: 0 0; } 100% { background-position: 200% 0; } }
 
   .header { background: #0B3C6F; border-radius: 12px 12px 0 0; padding: 16px; text-align: center; border-bottom: 3px solid #f48220; }
   .header h1 { margin: 0; color: #FFFFFF; font-size: 18px; }
@@ -17,12 +22,19 @@
   input, select { width: 100%; padding: 11px; margin-top: 5px; font-size: 16px; border: 1px solid #D5DCE6; border-radius: 8px; font-family: inherit; background: #FFFFFF; }
 
   button.main { width: 100%; min-height: 48px; margin-top: 14px; padding: 12px; background: #0B3C6F; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  button.main:disabled { background: #8A9BB0; cursor: not-allowed; }
+
+  .topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #F7F9FC; border: 1px solid #D5DCE6; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  .topbar .meta { font-size: 13px; font-weight: bold; color: #0B3C6F; }
+  .topbar .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tbtn { padding: 7px 10px; border-radius: 8px; border: 1px solid #0B3C6F; background: #FFFFFF; color: #0B3C6F; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .tbtn.danger { border-color: #E5A9A9; background: #FFF5F5; color: #c0392b; }
 
   .msg { margin-top: 12px; text-align: center; font-weight: bold; font-size: 14px; min-height: 18px; }
   .msg.err { color: #c0392b; }
   .msg.ok { color: #1e8449; }
 
-  .overall { margin-top: 14px; border: 1px solid #D5DCE6; border-radius: 10px; padding: 12px; background: #F7F9FC; text-align: center; }
+  .overall { margin-top: 10px; border: 1px solid #D5DCE6; border-radius: 10px; padding: 12px; background: #F7F9FC; text-align: center; }
   .overall .n { font-size: 22px; font-weight: bold; color: #0B3C6F; }
   .overall .l { font-size: 13px; color: #0B3C6F; font-weight: bold; margin-top: 2px; }
 
@@ -42,7 +54,13 @@
   .t-ok { background: #E8F8EE; color: #1e8449; }
   .t-notok { background: #FDEDEC; color: #c0392b; }
 
-  .sectitle { margin-top: 16px; font-size: 14px; font-weight: bold; color: #0B3C6F; }
+  .tools { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .tools input { flex: 1; min-width: 160px; margin-top: 0; padding: 9px 11px; font-size: 14px; }
+  .tools .fbtns { display: flex; gap: 6px; }
+  .fbtn { padding: 9px 10px; border-radius: 8px; border: 1px solid #D5DCE6; background: #FFFFFF; color: #0B3C6F; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .fbtn.active { background: #0B3C6F; color: #FFFFFF; border-color: #0B3C6F; }
+
+  .sectitle { margin-top: 14px; font-size: 14px; font-weight: bold; color: #0B3C6F; }
 
   .runner { border: 1px solid #D5DCE6; border-radius: 10px; margin-top: 10px; background: #FFFFFF; overflow: hidden; }
   .runner.none { border-color: #E8B4AE; background: #FDF8F7; }
@@ -72,20 +90,23 @@
   .item .info { font-size: 13px; flex: 1; }
   .item .info b { color: #0B3C6F; }
   .item select { width: auto; padding: 6px; font-size: 13px; margin: 0; }
-  .item .del { padding: 6px 10px; border: none; border-radius: 8px; background: #c0392b; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .item .del { padding: 6px 10px; border-radius: 8px; border: 1px solid #E5A9A9; background: #FFF5F5; color: #c0392b; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .item .del:active { background: #c0392b; color: #FFFFFF; }
   .empty { font-size: 12px; color: #6B7A90; margin-top: 6px; }
 </style>
 </head>
 <body>
+<div id="loader"><div class="ltext" id="loaderText">جاري التحميل...</div><div class="lbar"></div></div>
+
 <div class="wrap">
   <div class="header"><h1>لوحة متابعة المناديب</h1></div>
   <div class="card">
 
     <div id="loginBox">
       <label>اسم المستخدم</label>
-      <input id="user" autocomplete="off">
+      <input id="user" autocomplete="off" spellcheck="false">
       <label>كلمة السر</label>
-      <input type="password" id="key" autocomplete="new-password">
+      <input type="password" id="key" autocomplete="new-password" data-lpignore="true" data-form-type="other" spellcheck="false">
       <label>التاريخ</label>
       <input type="date" id="date">
       <button class="main" id="showBtn">عرض</button>
@@ -94,6 +115,15 @@
     <div class="msg" id="msg"></div>
 
     <div id="result" style="display:none;">
+      <div class="topbar">
+        <div class="meta" id="metaInfo"></div>
+        <div class="actions">
+          <input type="date" id="quickDate" style="width:auto;margin:0;padding:5px 8px;font-size:12px;">
+          <button type="button" class="tbtn" id="refreshBtn">تحديث</button>
+          <button type="button" class="tbtn danger" id="logoutBtn">تسجيل خروج</button>
+        </div>
+      </div>
+
       <div class="overall">
         <div class="n" id="allTotal">0</div>
         <div class="l">إجمالي المواعيد في اليوم</div>
@@ -124,6 +154,15 @@
         </div>
       </div>
 
+      <div class="tools">
+        <input id="searchInput" placeholder="بحث بالاسم أو الكود...">
+        <div class="fbtns">
+          <button type="button" class="fbtn active" data-filter="all">الكل</button>
+          <button type="button" class="fbtn" data-filter="active">سجل</button>
+          <button type="button" class="fbtn" data-filter="none">لم يسجل</button>
+        </div>
+      </div>
+
       <div class="sectitle">المناديب</div>
       <div id="list"></div>
     </div>
@@ -135,6 +174,23 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbwDxGHksq_KUc-uabgW6sIhfVGAgKiex9N35FGboP6IGKWj47jUJoXTRQoovwomKBDgZA/exec';
 
 let session = { user: '', key: '', date: '', role: '' };
+let latestRes = null;
+let currentFilter = 'all';
+let reqSeq = 0;
+let loaderDepth = 0;
+
+function setLoading(on, text) {
+  const el = document.getElementById('loader');
+  const txt = document.getElementById('loaderText');
+  if (on) {
+    loaderDepth++;
+    if (text) txt.textContent = text;
+    el.style.display = 'block';
+  } else {
+    loaderDepth = Math.max(0, loaderDepth - 1);
+    if (loaderDepth === 0) el.style.display = 'none';
+  }
+}
 
 function jsonp(params, timeoutMs) {
   return new Promise(function(resolve, reject) {
@@ -159,7 +215,9 @@ function jsonp(params, timeoutMs) {
 (function init() {
   const d = new Date();
   const pad = n => String(n).padStart(2, '0');
-  document.getElementById('date').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  document.getElementById('date').value = today;
+  document.getElementById('quickDate').value = today;
   try {
     const savedUser = localStorage.getItem('cib_admin_user');
     if (savedUser) document.getElementById('user').value = savedUser;
@@ -173,25 +231,41 @@ function showMsg(text, ok) {
 }
 
 function esc(s) {
-  return String(s).replace(/[&<>"']/g, function(c) {
+  return String(s ?? '').replace(/[&<>"']/g, function(c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
 
 function loadDashboard() {
-  jsonp({ action: 'dashboard', user: session.user, key: session.key, date: session.date }, 20000)
+  const token = ++reqSeq;
+  const btn = document.getElementById('showBtn');
+  if (btn) btn.disabled = true;
+  setLoading(true, 'جاري تحميل اللوحة...');
+
+  return jsonp({ action: 'dashboard', user: session.user, key: session.key, date: session.date }, 20000)
     .then(function(res) {
-      if (!res.ok) {
-        showMsg(res.error || 'مش مسموح', false);
+      if (token !== reqSeq) return;
+      if (!res || !res.ok) {
+        showMsg((res && res.error) || 'غير مسموح بالدخول', false);
         document.getElementById('result').style.display = 'none';
+        document.getElementById('loginBox').style.display = 'block';
         return;
       }
-      session.role = res.role;
+      session.role = res.role || '';
+      latestRes = res;
       showMsg('', true);
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('quickDate').value = session.date;
+      document.getElementById('metaInfo').textContent = session.user + (session.role ? ' (' + session.role + ')' : '') + ' • ' + session.date;
       render(res);
     })
     .catch(function() {
-      showMsg('مفيش اتصال بالسيرفر، حاول تاني', false);
+      if (token !== reqSeq) return;
+      showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false);
+    })
+    .finally(function() {
+      if (btn) btn.disabled = false;
+      setLoading(false);
     });
 }
 
@@ -203,57 +277,111 @@ document.getElementById('showBtn').addEventListener('click', function() {
 
   session = { user: user, key: key, date: date, role: '' };
   try { localStorage.setItem('cib_admin_user', user); } catch (e) {}
-  showMsg('جاري التحميل...', true);
   loadDashboard();
 });
 
+document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+
+document.getElementById('quickDate').addEventListener('change', function() {
+  if (!this.value) return;
+  session.date = this.value;
+  document.getElementById('date').value = this.value;
+  loadDashboard();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', function() {
+  session = { user: '', key: '', date: '', role: '' };
+  latestRes = null;
+  document.getElementById('key').value = '';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('loginBox').style.display = 'block';
+  showMsg('', true);
+});
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  if (latestRes) renderList(latestRes);
+});
+
+document.querySelectorAll('.fbtn').forEach(function(b) {
+  b.addEventListener('click', function() {
+    currentFilter = b.dataset.filter;
+    document.querySelectorAll('.fbtn').forEach(x => x.classList.toggle('active', x === b));
+    if (latestRes) renderList(latestRes);
+  });
+});
+
 function countsOf(v) {
+  if (!v) return { total: 0, ok: 0, notOk: 0 };
   if (Array.isArray(v)) {
-    const ok = v.filter(function(it) { return it.status === 'وقع'; }).length;
+    const ok = v.filter(function(it) { return it && it.status === 'وقع'; }).length;
     return { total: v.length, ok: ok, notOk: v.length - ok };
   }
-  return { total: v.ok + v.notOk, ok: v.ok, notOk: v.notOk };
+  const ok = Number(v.ok) || 0;
+  const notOk = Number(v.notOk) || 0;
+  return { total: ok + notOk, ok: ok, notOk: notOk };
 }
 
 function render(res) {
-  const m = res.totals['صباحي'];
-  const e = res.totals['مسائي'];
-  const mTotal = m.ok + m.notOk;
-  const eTotal = e.ok + e.notOk;
+  const totals = res.totals || {};
+  const m = countsOf(totals['صباحي']);
+  const e = countsOf(totals['مسائي']);
 
-  document.getElementById('allTotal').textContent = mTotal + eTotal;
-  document.getElementById('mTotal').textContent = mTotal;
+  document.getElementById('allTotal').textContent = m.total + e.total;
+  document.getElementById('mTotal').textContent = m.total;
   document.getElementById('mOk').textContent = 'OK: ' + m.ok;
   document.getElementById('mNotOk').textContent = 'Not OK: ' + m.notOk;
-  document.getElementById('eTotal').textContent = eTotal;
+  document.getElementById('eTotal').textContent = e.total;
   document.getElementById('eOk').textContent = 'OK: ' + e.ok;
   document.getElementById('eNotOk').textContent = 'Not OK: ' + e.notOk;
 
-  const rows = res.rows || [];
+  const rows = Array.isArray(res.rows) ? res.rows : [];
   const activeCount = rows.filter(function(r) {
-    return countsOf(r.shifts['صباحي']).total + countsOf(r.shifts['مسائي']).total > 0;
+    const shifts = (r && r.shifts) || {};
+    return countsOf(shifts['صباحي']).total + countsOf(shifts['مسائي']).total > 0;
   }).length;
   document.getElementById('pAll').textContent = rows.length;
   document.getElementById('pActive').textContent = activeCount;
   document.getElementById('pNone').textContent = rows.length - activeCount;
 
-  const list = document.getElementById('list');
-  list.innerHTML = '';
-  const isManager = (res.role === 'مدير');
-
-  const sorted = rows.slice().sort(function(a, b) {
-    const ta = countsOf(a.shifts['صباحي']).total + countsOf(a.shifts['مسائي']).total;
-    const tb = countsOf(b.shifts['صباحي']).total + countsOf(b.shifts['مسائي']).total;
-    return tb - ta || a.name.localeCompare(b.name, 'ar');
-  });
-  sorted.forEach(function(r) {
-    list.appendChild(buildRunner(r, isManager));
-  });
-
+  renderList(res);
   document.getElementById('result').style.display = 'block';
 }
 
-function statRow(cls, label, c) {
+function renderList(res) {
+  const rows = Array.isArray(res.rows) ? res.rows : [];
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const isManager = (res.role === 'مدير');
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+  const filtered = rows.filter(function(r) {
+    const shifts = (r && r.shifts) || {};
+    const total = countsOf(shifts['صباحي']).total + countsOf(shifts['مسائي']).total;
+    if (currentFilter === 'active' && total === 0) return false;
+    if (currentFilter === 'none' && total > 0) return false;
+    if (!q) return true;
+    return String(r.name || '').toLowerCase().includes(q) || String(r.code || '').toLowerCase().includes(q);
+  });
+
+  const sorted = filtered.slice().sort(function(a, b) {
+    const sa = (a && a.shifts) || {};
+    const sb = (b && b.shifts) || {};
+    const ta = countsOf(sa['صباحي']).total + countsOf(sa['مسائي']).total;
+    const tb = countsOf(sb['صباحي']).total + countsOf(sb['مسائي']).total;
+    return tb - ta || String(a.name || '').localeCompare(String(b.name || ''), 'ar');
+  });
+
+  if (sorted.length === 0) {
+    list.innerHTML = '<div class="empty">لا توجد نتائج مطابقة</div>';
+    return;
+  }
+
+  sorted.forEach(function(r) {
+    list.appendChild(buildRunner(r, isManager));
+  });
+}
+
+function statRow(label, c) {
   return '<div class="lbl">' + label + '</div>' +
     '<div class="val">' + c.total + '</div>' +
     '<div class="ok">OK: ' + c.ok + '</div>' +
@@ -261,8 +389,9 @@ function statRow(cls, label, c) {
 }
 
 function buildRunner(r, isManager) {
-  const morning = countsOf(r.shifts['صباحي']);
-  const evening = countsOf(r.shifts['مسائي']);
+  const shifts = (r && r.shifts) || {};
+  const morning = countsOf(shifts['صباحي']);
+  const evening = countsOf(shifts['مسائي']);
   const total = {
     total: morning.total + evening.total,
     ok: morning.ok + evening.ok,
@@ -279,9 +408,9 @@ function buildRunner(r, isManager) {
     '<div class="rinfo"><div class="rname">' + esc(r.name) + '</div><div class="rcode">الكود: ' + esc(r.code) + '</div>' +
     (total.total === 0 ? '<span class="nonetag">لم يسجل بعد</span>' : '') + '</div>' +
     '<div class="rstat">' +
-      statRow('mor', 'الشيفت الصباحي', morning) +
-      statRow('eve', 'الشيفت المسائي', evening) +
-      '<div class="sum" style="display:contents">' + statRow('sum', 'المجموع', total) + '</div>' +
+      statRow('الشيفت الصباحي', morning) +
+      statRow('الشيفت المسائي', evening) +
+      '<div class="sum" style="display:contents">' + statRow('المجموع', total) + '</div>' +
     '</div>';
   div.appendChild(head);
 
@@ -294,7 +423,7 @@ function buildRunner(r, isManager) {
     const body = document.createElement('div');
     body.className = 'rbody';
     ['صباحي', 'مسائي'].forEach(function(shift) {
-      const items = r.shifts[shift] || [];
+      const items = Array.isArray(shifts[shift]) ? shifts[shift] : [];
       const title = document.createElement('div');
       title.className = 'shift-title';
       title.textContent = 'الشيفت ' + shift + ' (' + items.length + ')';
@@ -302,7 +431,7 @@ function buildRunner(r, isManager) {
       if (items.length === 0) {
         const em = document.createElement('div');
         em.className = 'empty';
-        em.textContent = 'مفيش مواعيد';
+        em.textContent = 'لا يوجد مواعيد';
         body.appendChild(em);
       }
       items.forEach(function(it) {
@@ -321,7 +450,7 @@ function buildItem(code, it) {
 
   const info = document.createElement('div');
   info.className = 'info';
-  info.innerHTML = '<b>' + esc(it.serial) + '</b> - ' + esc(it.product || 'بدون نوع') + '<br>' + esc(it.time);
+  info.innerHTML = '<b>' + esc(it.serial) + '</b> - ' + esc(it.product || 'بدون نوع') + '<br>' + esc(it.time || '');
   wrap.appendChild(info);
 
   const sel = document.createElement('select');
@@ -332,33 +461,46 @@ function buildItem(code, it) {
     if (s === it.status) o.selected = true;
     sel.appendChild(o);
   });
-  sel.addEventListener('click', function(e) { e.stopPropagation(); });
-  sel.addEventListener('change', function() {
-    showMsg('جاري الحفظ...', true);
-    jsonp({ action: 'update', user: session.user, key: session.key, code: code, date: session.date, serial: it.serial, status: sel.value }, 20000)
-      .then(function(res) {
-        if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
-        showMsg('تم تعديل الحالة ✓', true);
-        loadDashboard();
-      })
-      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); });
-  });
-  wrap.appendChild(sel);
 
   const del = document.createElement('button');
   del.className = 'del';
   del.textContent = 'حذف';
+
+  function setBusy(busy) {
+    sel.disabled = busy;
+    del.disabled = busy;
+  }
+
+  sel.addEventListener('click', function(e) { e.stopPropagation(); });
+  sel.addEventListener('change', function() {
+    setBusy(true);
+    setLoading(true, 'جاري حفظ التعديل...');
+    showMsg('جاري الحفظ...', true);
+    jsonp({ action: 'update', user: session.user, key: session.key, code: code, date: session.date, serial: it.serial, status: sel.value }, 20000)
+      .then(function(res) {
+        if (!res || !res.ok) { showMsg((res && res.error) || 'حدث خطأ', false); return; }
+        showMsg('تم تعديل الحالة ✓', true);
+        return loadDashboard();
+      })
+      .catch(function() { showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false); })
+      .finally(function() { setBusy(false); setLoading(false); });
+  });
+  wrap.appendChild(sel);
+
   del.addEventListener('click', function(e) {
     e.stopPropagation();
     if (!confirm('متأكد إنك عايز تحذف السيريال ' + it.serial + '؟')) return;
+    setBusy(true);
+    setLoading(true, 'جاري الحذف...');
     showMsg('جاري الحذف...', true);
     jsonp({ action: 'delete', user: session.user, key: session.key, code: code, date: session.date, serial: it.serial }, 20000)
       .then(function(res) {
-        if (!res.ok) { showMsg(res.error || 'حصل خطأ', false); return; }
+        if (!res || !res.ok) { showMsg((res && res.error) || 'حدث خطأ', false); return; }
         showMsg('تم الحذف ✓', true);
-        loadDashboard();
+        return loadDashboard();
       })
-      .catch(function() { showMsg('مفيش اتصال بالسيرفر، حاول تاني', false); });
+      .catch(function() { showMsg('لا يوجد اتصال بالسيرفر، حاول تاني', false); })
+      .finally(function() { setBusy(false); setLoading(false); });
   });
   wrap.appendChild(del);
 
