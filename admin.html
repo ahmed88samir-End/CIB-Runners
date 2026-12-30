@@ -20,6 +20,7 @@
 
   label { display: block; margin-top: 10px; color: #0B3C6F; font-weight: bold; font-size: 14px; }
   input, select { width: 100%; padding: 11px; margin-top: 5px; font-size: 16px; border: 1px solid #D5DCE6; border-radius: 8px; font-family: inherit; background: #FFFFFF; }
+  input.secret-mask { -webkit-text-security: disc; text-security: disc; }
 
   button.main { width: 100%; min-height: 48px; margin-top: 14px; padding: 12px; background: #0B3C6F; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
   button.main:disabled { background: #8A9BB0; cursor: not-allowed; }
@@ -107,9 +108,9 @@
 
     <div id="loginBox">
       <label>اسم المستخدم</label>
-      <input id="user" autocomplete="off" spellcheck="false">
+      <input id="user" name="u_fld" autocomplete="off" spellcheck="false">
       <label>كلمة السر</label>
-      <input type="password" id="key" autocomplete="new-password" data-lpignore="true" data-form-type="other" spellcheck="false">
+      <input type="text" id="key" name="k_fld" class="secret-mask" readonly autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other">
       <label>التاريخ</label>
       <input type="date" id="date">
       <button class="main" id="showBtn">عرض</button>
@@ -216,9 +217,21 @@ function jsonp(params, timeoutMs) {
   const today = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   document.getElementById('date').value = today;
   document.getElementById('quickDate').value = today;
+
+  const userEl = document.getElementById('user');
+  const keyEl = document.getElementById('key');
+  userEl.name = 'u_' + Math.random().toString(36).slice(2, 8);
+  keyEl.name = 'k_' + Math.random().toString(36).slice(2, 8);
+
+  function unlockKey() {
+    keyEl.removeAttribute('readonly');
+  }
+  keyEl.addEventListener('pointerdown', unlockKey, { once: true });
+  keyEl.addEventListener('focus', unlockKey, { once: true });
+
   try {
     const savedUser = localStorage.getItem('cib_admin_user');
-    if (savedUser) document.getElementById('user').value = savedUser;
+    if (savedUser) userEl.value = savedUser;
   } catch (e) {}
 })();
 
@@ -296,7 +309,9 @@ document.getElementById('quickDate').addEventListener('change', function() {
 document.getElementById('logoutBtn').addEventListener('click', function() {
   session = { user: '', key: '', date: '', role: '' };
   latestRes = null;
-  document.getElementById('key').value = '';
+  const keyEl = document.getElementById('key');
+  keyEl.value = '';
+  keyEl.setAttribute('readonly', 'readonly');
   document.getElementById('result').style.display = 'none';
   document.getElementById('loginBox').style.display = 'block';
   showMsg('', true);
@@ -343,6 +358,14 @@ function getRunnerShiftCounts(shifts) {
   return { total: m.total + e.total, ok: m.ok + e.ok, notOk: m.notOk + e.notOk };
 }
 
+function mergeMap(totals, mapObj) {
+  if (!mapObj || typeof mapObj !== 'object' || Array.isArray(mapObj)) return;
+  Object.keys(mapObj).forEach(function(k) {
+    const n = Number(mapObj[k]) || 0;
+    if (n > 0) totals[k] = (totals[k] || 0) + n;
+  });
+}
+
 function addProductLabel(totals, raw) {
   String(raw || '').split(/\s*(?:-+|،|,|\||\/)\s*/).forEach(function(part) {
     const clean = part.trim();
@@ -361,30 +384,34 @@ function parseProductItems(r, shifts) {
     ? [currentShift]
     : ['صباحي', 'مسائي'];
 
-  const directMap = (r && (r.products || r.productTotals)) || null;
-  if (directMap && typeof directMap === 'object' && !Array.isArray(directMap)) {
-    Object.keys(directMap).forEach(function(k) {
-      const n = Number(directMap[k]) || 0;
-      if (n > 0) totals[k] = (totals[k] || 0) + n;
-    });
+  // 1) ملخص منتجات حسب الشيفت إن وُجد من السيرفر
+  const shiftMaps = (r && (r.shiftProducts || r.shiftProductCounts)) || null;
+  if (shiftMaps && typeof shiftMaps === 'object') {
+    shiftList.forEach(function(sh) { mergeMap(totals, shiftMaps[sh]); });
     if (Object.keys(totals).length) return totals;
   }
 
+  // 2) عناصر كل شيفت
   shiftList.forEach(function(shift) {
-    const items = (shifts && Array.isArray(shifts[shift])) ? shifts[shift] : [];
+    const sv = shifts && shifts[shift];
+    if (sv && !Array.isArray(sv) && typeof sv === 'object') {
+      mergeMap(totals, sv.productCounts || sv.products || sv.summaryProducts);
+    }
+    const items = Array.isArray(sv) ? sv : (sv && Array.isArray(sv.items) ? sv.items : []);
     items.forEach(function(it) {
       if (!it || it.status === 'محول') return;
       if (it.productCounts && typeof it.productCounts === 'object') {
-        Object.keys(it.productCounts).forEach(function(k) {
-          const n = Number(it.productCounts[k]) || 0;
-          if (n > 0) totals[k] = (totals[k] || 0) + n;
-        });
+        mergeMap(totals, it.productCounts);
         return;
       }
       addProductLabel(totals, it.product || it.productTypes || it.type || '');
     });
   });
+  if (Object.keys(totals).length) return totals;
 
+  // 3) ملخص عام على مستوى المندوب كـ fallback أخير
+  const directMap = (r && (r.products || r.productTotals || r.summaryProducts)) || null;
+  mergeMap(totals, directMap);
   return totals;
 }
 
@@ -500,7 +527,8 @@ function buildRunner(r, isManager) {
       : ['صباحي', 'مسائي'];
 
     shiftList.forEach(function(shift) {
-      const items = Array.isArray(shifts[shift]) ? shifts[shift] : [];
+      const sv = shifts[shift];
+      const items = Array.isArray(sv) ? sv : (sv && Array.isArray(sv.items) ? sv.items : []);
       const title = document.createElement('div');
       title.className = 'shift-title';
       title.textContent = 'الشيفت ' + shift + ' (' + items.length + ')';
