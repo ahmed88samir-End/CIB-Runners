@@ -435,7 +435,6 @@ function sendToApp(url) {
   try {
     if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
       window.AppInventor.setWebViewString(url);
-      return;
     }
   } catch (e) {}
   try { window.location.href = url; } catch (e) {}
@@ -587,7 +586,7 @@ function doLogin(code, pin, fromUrl) {
       if (remember && !fromUrl) {
         setTimeout(function() {
           sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
-        }, 120);
+        }, 300);
       } else if (!remember) {
         sendToApp('cibapp://clear');
       }
