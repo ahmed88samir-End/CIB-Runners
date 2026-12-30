@@ -602,9 +602,7 @@ function doLogin(code, pin, fromUrl) {
       showMsg('', true);
       openForm();
       if (remember && !fromUrl) {
-        setTimeout(function() {
-          sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
-        }, 400);
+        sendToApp('cibapp://save?ac=' + encodeURIComponent(code) + '&ap=' + encodeURIComponent(pin));
       } else if (!remember) {
         sendToApp('cibapp://clear');
       }
